@@ -30,7 +30,7 @@ export function PermissionDenied({ moduleTitle }: { moduleTitle?: string }) {
           server-side in production.
         </Text>
         <View style={styles.actions}>
-          <Button label="Go to Overview" icon="layoutDashboard" onPress={() => router.replace('/(app)/overview' as never)} />
+          <Button label="Go to Dashboard" icon="layoutDashboard" onPress={() => router.replace('/(app)/step1-dashboard' as never)} />
           <Button label="Switch role (demo)" variant="secondary" icon="users" onPress={() => router.push('/(app)/profile' as never)} />
         </View>
       </Card>

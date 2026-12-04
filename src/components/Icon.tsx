@@ -252,6 +252,16 @@ export function Icon({
 export function ModuleIcon({ id, size = 20, color, strokeWidth }: { id: string; size?: number; color?: string; strokeWidth?: number }) {
   const map: Record<string, IconName> = {
     overview: 'layoutDashboard',
+    'step1-dashboard': 'layoutDashboard',
+    'step2-batch-setup': 'clipboard',
+    'step3-process-flow': 'workflow',
+    'step4-production-entry': 'scan',
+    'step5-yield-loss': 'gauge',
+    'step6-cost-calculation': 'calculator',
+    'step7-cost-sheet': 'fileText',
+    'step8-profit-margin': 'trendingUp',
+    'step9-insights-view': 'pie',
+    'step10-pdf-export': 'download',
     costing: 'chart',
     'cost-centres': 'building',
     planning: 'calendarClock',

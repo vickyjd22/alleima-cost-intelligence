@@ -17,10 +17,11 @@ import { fontStack, palette, radius, type } from '../../src/theme/tokens';
  */
 const DEMO_PASSWORD = 'Demo1234!';
 const DEMO_ACCOUNTS: { email: string; roles: Role[]; label: string; blurb: string; icon: IconName }[] = [
-  { email: 'demo@alleima.example', roles: ['management'], label: 'Management', blurb: 'Plant-wide view', icon: 'briefcase' },
-  { email: 'costing@alleima.example', roles: ['costing'], label: 'Costing Manager', blurb: 'Runs & variances', icon: 'calculator' },
-  { email: 'finance@alleima.example', roles: ['finance'], label: 'Finance', blurb: 'Reconciliation & close', icon: 'landmark' },
-  { email: 'operator@alleima.example', roles: ['operator'], label: 'Shop-floor Operator', blurb: 'Confirmations', icon: 'hardHat' },
+  { email: 'demo@alleima.example', roles: ['management'], label: 'Management', blurb: 'All steps, read view', icon: 'briefcase' },
+  { email: 'costing@alleima.example', roles: ['costing'], label: 'Costing Manager', blurb: 'All steps, runs costing', icon: 'calculator' },
+  { email: 'finance@alleima.example', roles: ['finance'], label: 'Finance', blurb: 'Costing, profit & close', icon: 'landmark' },
+  { email: 'production@alleima.example', roles: ['productionMgr'], label: 'Production Manager', blurb: 'Orders, BOM, production', icon: 'factory' },
+  { email: 'operator@alleima.example', roles: ['operator'], label: 'Shop-floor Operator', blurb: 'Traveller & entry only', icon: 'hardHat' },
 ];
 
 const VALUE_PROPS: { icon: IconName; title: string; text: string }[] = [
@@ -39,7 +40,7 @@ export default function SignIn() {
 
   function demoLogin(email: string, roles: Role[]): void {
     setSession({ uid: `demo-${email}`, email, roles, plantIds: ['mehsana'], plantId: 'mehsana' });
-    router.replace('/(app)/overview' as never);
+    router.replace('/(app)/step1-dashboard' as never);
   }
 
   async function onSubmit(email: string, password: string): Promise<void> {

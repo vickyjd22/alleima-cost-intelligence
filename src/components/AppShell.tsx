@@ -21,7 +21,7 @@ import { Avatar, BrandMark } from './ui';
 import { PermissionDenied } from './PermissionDenied';
 
 /** Routes that are always reachable regardless of role. */
-const ALWAYS_ALLOWED = ['overview', 'profile'];
+const ALWAYS_ALLOWED = ['step1-dashboard', 'overview', 'profile'];
 
 const PERIODS = ['202607', '202608', '202609', '202610'];
 const PERIOD_LABEL: Record<string, string> = {
@@ -61,12 +61,13 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
   const routeModule = modules.find((m) => pathname.includes(m.id));
   const denied =
     !!routeModule &&
+    !routeModule.hidden &&
     !ALWAYS_ALLOWED.includes(routeModule.id) &&
     !visible.some((m) => m.id === routeModule.id);
 
   const q = query.trim().toLowerCase();
   const matches = q
-    ? modules.filter((m) => m.title.toLowerCase().includes(q) || m.short.toLowerCase().includes(q)).slice(0, 7)
+    ? visible.filter((m) => m.title.toLowerCase().includes(q) || m.short.toLowerCase().includes(q)).slice(0, 7)
     : [];
   // Real count (no hardcoded badge): pending approvals in the session store.
   const pending = demoDb.approvals.filter((a) => a.status === 'pending').length;
@@ -207,7 +208,7 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
           <View style={[styles.sidebar, collapsed && styles.sidebarCollapsed]}>
             <View style={[styles.brandRow, collapsed && { justifyContent: 'center' }]}>
               <Pressable
-                onPress={() => router.push('/(app)/overview' as never)}
+                onPress={() => router.push('/(app)/step1-dashboard' as never)}
                 accessibilityRole="button"
                 accessibilityLabel="Go to Overview"
                 style={styles.brandBtn}
@@ -262,7 +263,7 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
         <View style={styles.main}>
           <View style={[styles.header, compact && styles.headerCompact]}>
             {compact ? (
-              <Pressable onPress={() => router.push('/(app)/overview' as never)} accessibilityRole="button" accessibilityLabel="Home">
+              <Pressable onPress={() => router.push('/(app)/step1-dashboard' as never)} accessibilityRole="button" accessibilityLabel="Home">
                 <BrandMark size={30} showWordmark={false} />
               </Pressable>
             ) : null}
