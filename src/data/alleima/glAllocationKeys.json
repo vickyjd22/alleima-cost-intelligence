@@ -1,0 +1,1594 @@
+[
+ {
+  "account": "60500100",
+  "name": "",
+  "classification": "Commission on external Sales",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count"
+ },
+ {
+  "account": "60500200",
+  "name": "",
+  "classification": "Commission on external Sales",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "As per actual calculation"
+ },
+ {
+  "account": "60500300",
+  "name": "",
+  "classification": "Commission on external Sales",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "As per actual calculation"
+ },
+ {
+  "account": "54000000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54100000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54119000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54121000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54129000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54131000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54172000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54172100",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54172500",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54172800",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54173000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54173500",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54174500",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54179000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54189000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54600000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54800000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54900000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54139000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54190000",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54181500",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "54171500",
+  "name": "",
+  "classification": "Consumables",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "53200000",
+  "name": "",
+  "classification": "Energy",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Meter basis for Direct cost/ Actual output for support function"
+ },
+ {
+  "account": "56310000",
+  "name": "",
+  "classification": "Energy",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Meter basis for Direct cost/ Actual output for support function"
+ },
+ {
+  "account": "53300000",
+  "name": "",
+  "classification": "Energy",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Meter basis for Direct cost/ Actual output for support function"
+ },
+ {
+  "account": "53900000",
+  "name": "",
+  "classification": "Energy",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Meter basis for Direct cost/ Actual output for support function"
+ },
+ {
+  "account": "54400000",
+  "name": "",
+  "classification": "Freight Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "57401100",
+  "name": "",
+  "classification": "Freight Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Export output Basis for outward Freight"
+ },
+ {
+  "account": "57901100",
+  "name": "",
+  "classification": "Freight Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Export output Basis for outward Freight"
+ },
+ {
+  "account": "57903100",
+  "name": "",
+  "classification": "Freight Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Export output Basis for outward Freight"
+ },
+ {
+  "account": "57000000",
+  "name": "",
+  "classification": "Freight Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Export output Basis for outward Freight"
+ },
+ {
+  "account": "57500000",
+  "name": "",
+  "classification": "Freight Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Export output Basis for outward Freight"
+ },
+ {
+  "account": "55000000",
+  "name": "",
+  "classification": "Maintenance",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "55500000",
+  "name": "",
+  "classification": "Maintenance",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "55102000",
+  "name": "",
+  "classification": "Maintenance",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "55103000",
+  "name": "",
+  "classification": "Maintenance",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "55109000",
+  "name": "",
+  "classification": "Maintenance",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "55900000",
+  "name": "",
+  "classification": "Maintenance",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "55459000",
+  "name": "",
+  "classification": "Maintenance",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "43451000",
+  "name": "",
+  "classification": "Sub Contracting",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "43450000",
+  "name": "",
+  "classification": "Sub Contracting",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "62110000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "62120000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "62500000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65405000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65406000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65409300",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "54250000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65401000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65409000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65409100",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65409200",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "54200000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "62300000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "62900000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65403000",
+  "name": "",
+  "classification": "IT, telecom and postal services",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "63000000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "63700000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "69100000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "69930000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "69700000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "36601000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "64600100",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "64600300",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "52200000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "39000000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "37901000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "61000000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "61500000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "69201000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "69900000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "69999900",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "61900000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "61100000",
+  "name": "",
+  "classification": "Other Cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65700000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65800000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "64200000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "64320000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65903000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "68000000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65300000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65500000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65900000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65909000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65902000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Head count (maintenance) & Other  Actual output for support function"
+ },
+ {
+  "account": "65906000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "65501000",
+  "name": "",
+  "classification": "Outside services bought third party",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "76100000",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "76200000",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "76210000",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "76400000",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "76500000",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "76800000",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "76990000",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "76910000",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "76309100",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "76300000",
+  "name": "",
+  "classification": "Personnel Cost Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "71820000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "72110000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "72180000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "72300000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "72301000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "72309100",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "73401000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "73401300",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "73401100",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "73510000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "74100000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "74401000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "74600000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "74900000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "75000000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "75100000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "75801000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "75309400",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "72115000",
+  "name": "",
+  "classification": "Personnel cost, salaries",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "70000000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "70300000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "70115000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "70180000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "70301000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "70309100",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "70820000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "75911000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "75913000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "70821000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "75101000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "75910900",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "75910000",
+  "name": "",
+  "classification": "Personnel cost, wages",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Head count for Direct Personnel & Actual output for support function"
+ },
+ {
+  "account": "51100000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "51400000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "51901000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "51909000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "51902000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "51903000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "51200000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Meter basis for Direct cost/ Actual output for support function"
+ },
+ {
+  "account": "53100000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Meter basis for Direct cost/ Actual output for support function"
+ },
+ {
+  "account": "51600000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "51799000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "51910000",
+  "name": "",
+  "classification": "Property Cost, Own & Rented",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "59000000",
+  "name": "",
+  "classification": "Sales Promotion & Marketing",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "59101000",
+  "name": "",
+  "classification": "Sales Promotion & Marketing",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "59104000",
+  "name": "",
+  "classification": "Sales Promotion & Marketing",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "60710000",
+  "name": "",
+  "classification": "Sales Promotion & Marketing",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "59106000",
+  "name": "",
+  "classification": "Sales Promotion & Marketing",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "59206000",
+  "name": "",
+  "classification": "Sales Promotion & Marketing",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "60750000",
+  "name": "",
+  "classification": "Sales Promotion & Marketing",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "59600000",
+  "name": "",
+  "classification": "Sales Promotion & Marketing",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "78210000",
+  "name": "",
+  "classification": "Scheduled depr",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "78240000",
+  "name": "",
+  "classification": "Scheduled depr",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "78310000",
+  "name": "",
+  "classification": "Scheduled depr",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "78320000",
+  "name": "",
+  "classification": "Scheduled depr",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "78325000",
+  "name": "",
+  "classification": "Scheduled depr",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "78340000",
+  "name": "",
+  "classification": "Scheduled depr",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output Basis for Support function"
+ },
+ {
+  "account": "56101000",
+  "name": "",
+  "classification": "Travelling & Cars",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "56104000",
+  "name": "",
+  "classification": "Travelling & Cars",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "58200000",
+  "name": "",
+  "classification": "Travelling & Cars",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "58301000",
+  "name": "",
+  "classification": "Travelling & Cars",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "58401000",
+  "name": "",
+  "classification": "Travelling & Cars",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "58402000",
+  "name": "",
+  "classification": "Travelling & Cars",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "58900000",
+  "name": "",
+  "classification": "Travelling & Cars",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "58901000",
+  "name": "",
+  "classification": "Travelling & Cars",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "56103000",
+  "name": "",
+  "classification": "Travelling & Cars",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Directly allocated Cost center basis/ Actual output for support function"
+ },
+ {
+  "account": "45202000",
+  "name": "",
+  "classification": "Warranty provision",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Value"
+ },
+ {
+  "account": "63510000",
+  "name": "",
+  "classification": "Warranty provision",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Value"
+ },
+ {
+  "account": "63520000",
+  "name": "",
+  "classification": "Others",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "39500000",
+  "name": "",
+  "classification": "",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "63600000",
+  "name": "",
+  "classification": "Warranty provision",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Value"
+ },
+ {
+  "account": "38000000",
+  "name": "",
+  "classification": "",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "65409900",
+  "name": "",
+  "classification": "Allocated IT Costs",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output basis for support function"
+ },
+ {
+  "account": "65999900",
+  "name": "",
+  "classification": "Alloc procu wareh",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "69909900",
+  "name": "",
+  "classification": "Oth alloc costs",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "76999900",
+  "name": "",
+  "classification": "Alloc personnel cost",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "64900000",
+  "name": "",
+  "classification": "Oth costs o spec adm",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "84930000",
+  "name": "",
+  "classification": "Misc even-outs",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "36802000",
+  "name": "",
+  "classification": "Contr manuf adj inc",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "64300000",
+  "name": "",
+  "classification": "Management fees",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": "Actual Output basis for support function"
+ },
+ {
+  "account": "39611000",
+  "name": "",
+  "classification": "Real Exch gains  A/R",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "39612000",
+  "name": "",
+  "classification": "Real Exch gains A/P",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "79611000",
+  "name": "",
+  "classification": "Real exch losses A/R",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "79612000",
+  "name": "",
+  "classification": "Real exch losses A/P",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "79619000",
+  "name": "",
+  "classification": "Real exch losses oth",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "39621000",
+  "name": "",
+  "classification": "Unreal Exch g  A/R",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "39622000",
+  "name": "",
+  "classification": "Unreal Exch g, A/P",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "79621000",
+  "name": "",
+  "classification": "Unreal exch l A/R",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "79622000",
+  "name": "",
+  "classification": "Unreal exch l A/P",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "39619000",
+  "name": "",
+  "classification": "Real Exch gains, oth",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "39629000",
+  "name": "",
+  "classification": "Unreal Exch g, oth",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "79629000",
+  "name": "",
+  "classification": "Unreal Exch l, oth",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "39661000",
+  "name": "",
+  "classification": "Exch g/l, Bank Acc",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "64341000",
+  "name": "",
+  "classification": "Group Royalties, cos",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "79733000",
+  "name": "",
+  "classification": "Losses on scrapp",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "79730000",
+  "name": "",
+  "classification": "Losses sale of mach&",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "77400000",
+  "name": "",
+  "classification": "Write-downs, certain",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "67903100",
+  "name": "",
+  "classification": "Asset sales, cl acc",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ },
+ {
+  "account": "39730000",
+  "name": "",
+  "classification": "Gain/loss on disposal of plant,mach.,equ",
+  "category": "",
+  "currentKey": "",
+  "proposedKey": ""
+ }
+]

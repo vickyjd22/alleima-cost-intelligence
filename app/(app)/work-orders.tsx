@@ -1,138 +1,121 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { AppShell } from '../../src/components/AppShell';
-import { PageHeader } from '../../src/components/PageHeader';
-import { DataTable } from '../../src/components/DataTable';
+import { Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Button } from '../../src/components/ui';
 import { StatusChip } from '../../src/components/StatusChip';
-import { Stepper } from '../../src/components/Stepper';
-import { useSession } from '../../src/store/session';
-import { useToast } from '../../src/components/Toast';
-import { Button, Callout, Card, SectionHeader } from '../../src/components/ui';
-import { Icon } from '../../src/components/Icon';
-import { travellerEntrySchema } from '../../src/lib/validation';
-import { buildIdempotencyKey, validateLedgerIntent } from '../../src/lib/ledger';
-import { audit } from '../../src/lib/audit';
-import { demoDb, resetDemo } from '../../src/mocks/demo';
-import { fontStack, minTouch, palette, radius, type } from '../../src/theme/tokens';
+import { Chips, Col, Grid, NumInput, Note, Row, Screen, Section, Stat, T, TextBox, statusTone, useAct } from '../../src/components/v2/kit';
+import { useScenario } from '../../src/store/scenario';
+import { useActor } from '../../src/store/actor';
+import { effectiveRun } from '../../src/store/helpers';
+import { entriesOf, heatBalanceOf } from '../../src/store/selectors';
+import { WO_MACHINE } from '../../src/domain/machines';
+import { CUSTOMERS } from '../../src/data/alleima/masters';
+import { n0, n2 } from '../../src/lib/format';
+import type { WorkOrderRec } from '../../src/domain/model';
+import { palette, type } from '../../src/theme/tokens';
 
 export default function WorkOrders() {
-  const { roles, email } = useSession();
-  const toast = useToast();
-  const [shop, setShop] = useState(false);
-  const [step, setStep] = useState(0);
-  const [trav, setTrav] = useState({ travellerNo: 'T-503', woNo: 'WO-881', pass: 'CF-2', machineId: 'PILGER-309', ccCode: '820410309', heatId: 'H-771', inputKg: '500', outputKg: '', reworkKg: '0', rejectKg: '0' });
-  const [msg, setMsg] = useState<string | null>(null);
+  const router = useRouter();
+  const s = useScenario();
+  const actor = useActor();
+  const act = useAct();
+  const [sel, setSel] = useState(s.workOrders[0]?.id ?? '');
+  const [pid, setPid] = useState(s.masters.products[0]?.id ?? '');
+  const [qty, setQty] = useState(500);
+  const [cust, setCust] = useState('C-A');
+  const [heat, setHeat] = useState('');
+  const [comment, setComment] = useState('');
+  const [issueKg, setIssueKg] = useState(0);
 
-  function submitTraveller(): void {
-    const parsed = travellerEntrySchema.safeParse({
-      ...trav,
-      inputKg: Number(trav.inputKg),
-      outputKg: Number(trav.outputKg || '0'),
-      reworkKg: Number(trav.reworkKg),
-      rejectKg: Number(trav.rejectKg),
-    });
-    if (!parsed.success) {
-      setMsg(`Validation: ${parsed.error.issues[0]?.message ?? 'check quantities'}`);
-      return;
-    }
-    const errs = validateLedgerIntent({
-      idempotencyKey: buildIdempotencyKey([trav.travellerNo, trav.pass, Date.now()]),
-      type: 'wip',
-      plantId: 'mehsana',
-      heatId: trav.heatId,
-      qty: 1,
-      kg: Number(trav.outputKg),
-      ref: trav.woNo,
-    });
-    if (errs.length > 0) {
-      setMsg(errs.join('; '));
-      return;
-    }
-    const y = ((Number(trav.outputKg) / Number(trav.inputKg)) * 100).toFixed(1);
-    audit(email ?? 'demo', 'traveller.post', `${trav.travellerNo} yield ${y}% (mock)`);
-    toast.show(`Traveller ${trav.travellerNo} queued — yield ${y}% SAMPLE. Ref ${(buildIdempotencyKey([trav.travellerNo])).slice(0, 12)}…`);
-    setMsg(`Validated — ready for Functions commit (mock). Yield ${y}% SAMPLE.`);
-  }
+  const product = s.masters.products.find((p) => p.id === pid);
+  const routing = product ? s.masters.routings.find((r) => r.id === product.routingId) : undefined;
+  const itemCode = routing?.materials.find((m) => m.kind === 'ingoing')?.itemCode;
+  const heats = s.heats.filter((h) => h.itemCode === itemCode);
+  const chosenHeat = heat && heats.some((h) => h.id === heat) ? heat : heats[0]?.id ?? '';
+  const eff = product ? effectiveRun(s.runs, product.id) : undefined;
+  const wo = s.workOrders.find((w) => w.id === sel);
+  const run = wo ? s.runs.find((r) => r.id === wo.stdRunId) : undefined;
+  const entries = wo ? entriesOf(s, wo.id) : [];
+  const ing = run?.result.material.lines.find((l) => l.line.kind === 'ingoing')?.line;
+  const needKg = wo && ing ? Math.ceil(wo.plannedQty * (ing.kgPer100 / 100)) : 0;
+
+  const cols: Col<WorkOrderRec>[] = [
+    { key: 'id', header: 'Work order', width: 130, render: (w) => <T bold>{w.id}</T> },
+    { key: 'p', header: 'Product', width: 90, render: (w) => w.productId },
+    { key: 'q', header: 'Order kg', width: 90, align: 'right', render: (w) => n0(w.plannedQty) },
+    { key: 'c', header: 'Customer', width: 200, render: (w) => CUSTOMERS.find((c) => c.id === w.customer)?.name ?? w.customer },
+    { key: 'st', header: 'Status', width: 120, render: (w) => <StatusChip label={w.status} tone={statusTone(w.status)} /> },
+    { key: 'm', header: 'Material', width: 90, render: (w) => (w.materialReady ? 'Ready' : '-') },
+    { key: 'ql', header: 'Quality', width: 90, render: (w) => (w.qualityClear ? 'Cleared' : '-') },
+    { key: 'r', header: 'RM issued kg', width: 110, align: 'right', render: (w) => n0(w.rmIssuedKg) },
+    { key: 'run', header: 'Std cost run', width: 150, render: (w) => w.stdRunId },
+  ];
+
+  const next = wo ? WO_MACHINE.filter((e) => e.from === wo.status) : [];
 
   return (
-    <AppShell roles={roles}>
-      <PageHeader
-        eyebrow="Production"
-        title="Work orders & travellers"
-        sub="Journey C + G: work order → reserve → issue → traveller operations → QC / scrap → finished goods."
-        right={
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-            <Button label={shop ? 'Desktop view' : 'Shop-floor mode'} size="sm" variant={shop ? 'primary' : 'secondary'} icon={shop ? 'layoutDashboard' : 'hardHat'} onPress={() => setShop(!shop)} />
-            <Button label="Reset demo" size="sm" variant="ghost" icon="refresh" onPress={() => { resetDemo(); toast.show('Demo data reset.'); }} />
-          </View>
-        }
-      />
+    <Screen eyebrow="Step 3 · Production" title="Work Orders" sub="A work order takes its standard cost from the effective run of the product. Release needs material readiness (WO-01) and completion needs quality clearance (WO-03). Entries cannot be posted in a locked period (PER-01).">
+      <Section title="Create a work order" sub="Production Manager, Supervisor or Sales can create. The product must have an effective standard cost.">
+        <Chips<string> label="Product" value={pid} onChange={(v) => { setPid(v); setHeat(''); }} options={s.masters.products.map((p) => ({ id: p.id, label: `${p.id} · ${p.alloy}` }))} />
+        <Row>
+          <NumInput label="Order quantity (good output)" value={qty} onChange={setQty} unit="kg" />
+        </Row>
+        <Chips<string> label="Customer" value={cust} onChange={setCust} options={CUSTOMERS.map((c) => ({ id: c.id, label: c.name }))} />
+        <Chips<string> label={`Raw material heat (item ${itemCode ?? '-'})`} value={chosenHeat} onChange={setHeat} options={heats.map((h) => ({ id: h.id, label: `${h.id} · ${n0(heatBalanceOf(s, h.id))} kg · ${n2(h.landedRate)}/kg` }))} />
+        {!eff ? <Note tone="error" title="No effective standard cost">Approve a run for this product first.</Note> : <Text style={{ ...type.caption1, color: palette.text3 }}>Will use {eff.id}: {n2(eff.result.total)} per kg.</Text>}
+        <Row>
+          <Button label="Create work order" icon="plus" onPress={() => { const r = s.createWorkOrder(actor, { productId: pid, qty, customer: cust, heatId: chosenHeat }); if (act(r, 'Work order created (Draft)') && r.id) setSel(r.id); }} />
+        </Row>
+      </Section>
 
-      {shop ? (
-        <Card style={{ gap: 12, marginBottom: 16 }}>
-          <View style={styles.shopHead}>
-            <View style={styles.shopIcon}>
-              <Icon name="hardHat" size={18} color={palette.tint} strokeWidth={1.9} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.shopT}>Assigned work — T-501 · WO-881 · PRESS-151</Text>
-              <Text style={styles.shopS}>Large targets, minimal taps, works on a shop-floor tablet.</Text>
-            </View>
-            <StatusChip label="SAMPLE" tone="info" />
-          </View>
-          <Stepper steps={['Start operation', 'Record output', 'Scrap / rework', 'Confirm']} current={step} onGo={setStep} />
-          {step === 0 ? <Text style={styles.big}>Press start to clock on to HF-3.</Text> : null}
-          {step === 1 ? <Text style={styles.big}>Enter good output kg with the stepper in the full form below.</Text> : null}
-          {step === 2 ? <Text style={styles.big}>Pick defect code: ECT-LINE / DIM-OD / SURFACE.</Text> : null}
-          {step === 3 ? <Text style={styles.big}>Confirmation ref WIP-T-501-OK (mock). Status synced to the website.</Text> : null}
-        </Card>
-      ) : (
-        <DataTable
-          columns={[
-            { key: 'id', header: 'WO', width: 130, render: (r) => <Text>{r.id}</Text> },
-            { key: 'p', header: 'Product', width: 200, render: (r) => <Text>{r.product}</Text> },
-            { key: 'q', header: 'Qty', render: (r) => <Text>{String(r.qty)}</Text> },
-            { key: 's', header: 'Status', render: (r) => <StatusChip label={r.status} tone="info" /> },
-          ]}
-          rows={demoDb.workOrders}
-        />
-      )}
+      <Section title="Work orders" sub="Tap a row for the traveller card and actions.">
+        <Grid cols={cols} rows={s.workOrders} onPress={(w) => setSel(w.id)} />
+      </Section>
 
-      <SectionHeader title="Traveller entry" description="Validated, idempotent and offline-safe — quantities are checked before commit." style={{ marginTop: 24 }} />
-      <DataTable
-        columns={[
-          { key: 'id', header: 'Traveller', width: 120, render: (r) => <Text>{r.id}</Text> },
-          { key: 'p', header: 'Pass', render: (r) => <Text>{r.pass}</Text> },
-          { key: 'h', header: 'Heat', render: (r) => <Text>{r.heat}</Text> },
-          { key: 'io', header: 'In → Out kg', width: 170, render: (r) => <Text>{`${r.inputKg} → ${r.outputKg}`}</Text> },
-        ]}
-        rows={demoDb.travellers}
-      />
+      {wo && run ? (
+        <Section title={`${wo.id} · traveller card`} sub={`${wo.productId} · ${n0(wo.plannedQty)} kg · heat ${wo.heatId} · ${wo.stdRunId}`} right={<StatusChip label={wo.status} tone={statusTone(wo.status)} />}>
+          <Row>
+            <Stat label="Raw material needed" value={`${n0(needKg)} kg`} sub={`${ing?.kgPer100 ?? 100} kg per 100 kg output`} />
+            <Stat label="Issued so far" value={`${n0(wo.rmIssuedKg)} kg`} sub={`Heat balance ${n0(heatBalanceOf(s, wo.heatId))} kg`} />
+            <Stat label="Material ready (WO-01)" value={wo.materialReady ? 'Yes' : 'No'} tone={wo.materialReady ? 'ok' : 'warn'} />
+            <Stat label="Quality clear (WO-03)" value={wo.qualityClear ? 'Yes' : 'No'} tone={wo.qualityClear ? 'ok' : 'warn'} />
+          </Row>
 
-      <Card style={{ marginTop: 12, gap: 10 }}>
-        <View style={styles.grid}>
-          {(['travellerNo', 'woNo', 'pass', 'machineId', 'ccCode', 'heatId', 'inputKg', 'outputKg', 'reworkKg', 'rejectKg'] as const).map((k) => (
-            <View key={k} style={styles.field}>
-              <Text style={styles.label}>{k.toUpperCase()}</Text>
-              <TextInput value={trav[k]} onChangeText={(v) => setTrav({ ...trav, [k]: v })} style={styles.input} placeholder={trav[k] === '' ? 'enter…' : undefined} placeholderTextColor={palette.text3 as never} accessibilityLabel={k} />
+          <Text style={{ ...type.caption1, fontWeight: '700', color: palette.text3 }}>NEXT STEPS</Text>
+          <TextBox label="Comment (needed for hold / return to draft)" value={comment} onChange={setComment} />
+          <Row>
+            {next.map((e) => (
+              <Button key={e.to} label={`Move to ${e.to}${e.requiresComment ? ' (comment)' : ''}`} size="sm" variant="secondary" onPress={() => act(s.moveWorkOrder(actor, wo.id, e.to, comment), `Work order ${e.to}`)} />
+            ))}
+            {!next.length ? <Text style={{ ...type.caption1, color: palette.text3 }}>No further status change.</Text> : null}
+          </Row>
+          <Row>
+            <Button label="Reserve material (Stores)" size="sm" icon="boxes" onPress={() => act(s.reserveMaterial(actor, wo.id), 'Material reserved: work order is material-ready')} />
+            <Button label="Quality clearance (Quality)" size="sm" icon="badgeCheck" onPress={() => act(s.clearQuality(actor, wo.id), 'Quality cleared')} />
+          </Row>
+          <Row>
+            <NumInput label="Issue raw material from stores" value={issueKg || needKg} onChange={setIssueKg} unit="kg" />
+            <View style={{ justifyContent: 'flex-end' }}>
+              <Button label="Issue (Stores)" size="sm" icon="arrowRight" onPress={() => act(s.issueMaterial(actor, wo.id, issueKg || needKg), 'Issued to the work order')} />
             </View>
-          ))}
-        </View>
-        <Button label="Validate & queue" icon="check" onPress={submitTraveller} style={{ alignSelf: 'flex-start' }} />
-        {msg ? <Callout tone={msg.startsWith('Validation') || msg.includes('Blocked') ? 'warn' : 'ok'} compact>{msg}</Callout> : null}
-      </Card>
-    </AppShell>
+          </Row>
+
+          <Text style={{ ...type.caption1, fontWeight: '700', color: palette.text3, marginTop: 6 }}>OPERATIONS</Text>
+          <Grid cols={[
+            { key: 'q', header: '#', width: 40, render: (o: (typeof run.snapshot.routing.ops)[number]) => <T bold>{o.seq}</T> },
+            { key: 'n', header: 'Operation', width: 260, render: (o) => o.name },
+            { key: 'c', header: 'Cost centre', width: 110, render: (o) => o.costCentre },
+            { key: 'in', header: 'Input kg', width: 90, align: 'right', render: (o) => { const e = entries.find((x) => x.seq === o.seq); return e ? n0(e.inputKg) : '-'; } },
+            { key: 'g', header: 'Good kg', width: 90, align: 'right', render: (o) => { const e = entries.find((x) => x.seq === o.seq); return e ? n0(e.goodKg) : '-'; } },
+            { key: 'h', header: 'Hours', width: 80, align: 'right', render: (o) => { const e = entries.find((x) => x.seq === o.seq); return e ? n2(e.hours) : '-'; } },
+            { key: 's', header: 'State', width: 100, render: (o) => (entries.some((x) => x.seq === o.seq) ? <StatusChip label="Done" tone="ok" /> : <StatusChip label="Pending" tone="neutral" />) },
+          ]} rows={run.snapshot.routing.ops} />
+          <Row>
+            <Button label="Enter production" icon="scan" onPress={() => router.push('/(app)/production-entry' as never)} />
+            <Button label="See variance" variant="secondary" onPress={() => router.push('/(app)/variance-analysis' as never)} />
+          </Row>
+        </Section>
+      ) : null}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  shopHead: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  shopIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: palette.tintSoft, alignItems: 'center', justifyContent: 'center' },
-  shopT: { ...type.headline, color: palette.text, fontFamily: fontStack } as never,
-  shopS: { ...type.caption1, color: palette.text3, marginTop: 1, fontFamily: fontStack } as never,
-  big: { ...type.body, color: palette.text, backgroundColor: palette.bgAlt, borderRadius: radius.sm, padding: 16, fontFamily: fontStack } as never,
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  field: { minWidth: 150, flex: 1 },
-  label: { ...type.caption2, color: palette.text3, marginBottom: 4, fontFamily: fontStack } as never,
-  input: { borderWidth: 1, borderColor: palette.border, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, minHeight: minTouch, backgroundColor: palette.card, fontSize: 14, color: palette.text, fontFamily: fontStack, outlineStyle: 'none' } as never,
-});

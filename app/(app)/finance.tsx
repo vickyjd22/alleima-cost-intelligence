@@ -1,139 +1,116 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { AppShell } from '../../src/components/AppShell';
-import { PageHeader } from '../../src/components/PageHeader';
-import { DataTable } from '../../src/components/DataTable';
+import { Text, View } from 'react-native';
+import { Button } from '../../src/components/ui';
 import { StatusChip } from '../../src/components/StatusChip';
-import { PeriodSelector } from '../../src/components/Filters';
-import { DetailDrawer, KeyVal } from '../../src/components/DetailDrawer';
-import { FormField, PrimaryButton } from '../../src/components/FormField';
-import { Skeleton, useMockLoading } from '../../src/components/Skeleton';
-import { useToast } from '../../src/components/Toast';
 import { ExportButton } from '../../src/components/ExportButton';
-import { CLOSE_STEPS } from '../../src/lib/close';
-import { reconcileSopic, type SopicRow } from '../../src/lib/reconciliation';
-import { audit } from '../../src/lib/audit';
-import { demoDb } from '../../src/mocks/demo';
-import { KNOWN_PCS } from '../../src/data/sample';
-import { ABNORMAL_ITEMS } from '../../src/mocks/manual';
-import { Card } from '../../src/components/ui';
-import { Icon } from '../../src/components/Icon';
-import { useSession } from '../../src/store/session';
-import { fontStack, palette, type } from '../../src/theme/tokens';
+import { Chips, Col, Grid, NumInput, Note, Row, Screen, Section, Stat, T, TextBox, useAct } from '../../src/components/v2/kit';
+import { useScenario } from '../../src/store/scenario';
+import { useActor } from '../../src/store/actor';
+import { effectiveInvoices, reconView, type EffectiveInvoice } from '../../src/store/selectors';
+import { isPlaceholderInvoice } from '../../src/lib/validation';
+import { PROFIT_CENTRES } from '../../src/data/alleima/masters';
+import { n0, n2, signed } from '../../src/lib/format';
+import { palette, type } from '../../src/theme/tokens';
 
-type Row = SopicRow & { id: string };
+type Act = 'valid' | 'cancelled' | 'creditNote' | 'pc';
 
-// §18.4 six reconciliation layers [layer, source, outcome, state]
-const LAYERS: [string, string, string, 'ok' | 'warn' | 'error'][] = [
-  ['Sales value + invoice population', 'SOPIC / sales register', 'Totals, CN/DN, cancellations, cut-off → sales ledger', 'ok'],
-  ['Invoice number integrity', 'SOPIC / billing register', 'Blank/0/invalid → exception register before closure', 'error'],
-  ['Profit Centre (513/514/517)', 'Financial ledger / SAP', 'Correct PC; manual reallocations identified + approved', 'warn'],
-  ['Product account / FS mapping', 'Product master + PRManager/PRMangr (TBD)', 'Mapping reconciled; ERP definitions confirmed by mgmt', 'warn'],
-  ['Dispatch to sales', 'Dispatch advice / SOPIC / ledger', 'Qty + net weight vs invoiced; timing diffs documented', 'ok'],
-  ['Costing to financial result', 'Costing model / financial ledger', 'Bridge via stock, non-cost + other items', 'ok'],
-];
+export default function Reconciliation() {
+  const s = useScenario();
+  const actor = useActor();
+  const act = useAct();
+  const v = reconView(s);
+  const all = effectiveInvoices(s);
+  const [key, setKey] = useState<string | null>(null);
+  const [action, setAction] = useState<Act>('valid');
+  const [ref, setRef] = useState('');
+  const [newPc, setNewPc] = useState('514');
+  const [note, setNote] = useState('');
+  const [tnote, setTnote] = useState<Record<string, string>>({});
+  const [exInc, setExInc] = useState(0);
+  const [exExp, setExExp] = useState(0);
+  const [stock, setStock] = useState(0);
+  const [other, setOther] = useState(0);
 
-export default function Finance() {
-  const { roles, email } = useSession();
-  const toast = useToast();
-  const loading = useMockLoading();
-  const [done, setDone] = useState<Record<string, boolean>>({ 'D+1–D+2': true });
-  const [exc, setExc] = useState<Row | null>(null);
-  const [owner, setOwner] = useState('');
-  const [due, setDue] = useState('');
-  const rec = reconcileSopic(demoDb.sopic, KNOWN_PCS);
-  const all: Row[] = [...rec.matched, ...rec.invoiceZeroExceptions, ...rec.pcExceptions].map((r, i) => ({ ...r, id: `${r.invoiceNo}-${i}` }));
+  const exceptions = all.filter((r) => !r.cancelled && (isPlaceholderInvoice(r.invoiceNo) || !PROFIT_CENTRES.includes(r.profitCentre)));
+  const costProfit = v.matchedValue - 0;
+  const finProfit = costProfit + exInc - exExp + stock + other;
 
-  function resolve(): void {
-    if (!owner.trim()) {
-      toast.show('Assign an owner before resolving (mock).');
-      return;
-    }
-    audit(email ?? 'demo', 'rec.resolve', `${exc?.invoiceNo} owner ${owner} due ${due || '—'} (mock)`);
-    toast.show(`Exception assigned to ${owner} (mock).`);
-    setExc(null);
-    setOwner('');
-    setDue('');
-  }
+  const cols: Col<EffectiveInvoice>[] = [
+    { key: 'i', header: 'Invoice no.', width: 130, render: (r) => <T bold>{r.invoiceNo === '' ? '(blank)' : r.invoiceNo}</T> },
+    { key: 'd', header: 'Date', width: 100, render: (r) => r.date },
+    { key: 'c', header: 'Customer', width: 210, render: (r) => r.customerName },
+    { key: 'p', header: 'Product', width: 90, render: (r) => r.productId },
+    { key: 'pc', header: 'PC', width: 60, render: (r) => r.profitCentre },
+    { key: 'kg', header: 'Net kg', width: 80, align: 'right', render: (r) => n0(r.netWeight) },
+    { key: 'v', header: 'Value', width: 110, align: 'right', render: (r) => n0(r.value) },
+    { key: 'dp', header: 'Dispatch kg', width: 90, align: 'right', render: (r) => n0(r.dispatchKg) },
+    { key: 'st', header: 'Status', width: 190, render: (r) => (r.cancelled ? <StatusChip label="Cancelled" tone="neutral" /> : isPlaceholderInvoice(r.invoiceNo) ? <StatusChip label="Invalid invoice no." tone="error" /> : !PROFIT_CENTRES.includes(r.profitCentre) ? <StatusChip label="Unknown profit centre" tone="error" /> : <StatusChip label={r.resolvedAs ?? 'Matched'} tone="ok" />) },
+  ];
+  const sel = all.find((r) => r.key === key);
 
   return (
-    <AppShell roles={roles}>
-      <PageHeader title="Finance & Reconciliation (§18)" sub="Financial Profit = Cost Profit + excluded income − excluded expenses ± stock diff ± other items (§18.2)" right={<PeriodSelector />} />
-      {loading ? (
-        <Skeleton lines={5} />
-      ) : (
-        <View>
-          <View style={{ flexDirection: 'row', marginBottom: 4 }}>
-            <ExportButton filename="annexG-rec-sample.csv" headers={['layer', 'source', 'outcome']} rows={LAYERS.map(([l, s, o]) => [l, s, o])} />
+    <Screen eyebrow="Step 5 · Profit & Close" title="Sales & Ledger Reconciliation" sub="Bridge from SOPIC sales to the sales ledger, profit centres and dispatch (manual §18.4). Invoice No. 0, blank or invalid numbers are never silently matched: they sit in an exception register until resolved with evidence.">
+      <Row>
+        <Stat label="SOPIC matched value" value={n0(v.matchedValue)} sub={`${v.matched.length} invoices`} />
+        <Stat label="Sales ledger" value={n0(v.ledger)} sub="assumed ledger total" />
+        <Stat label="Difference" value={signed(v.difference)} sub={`timing explained ${n0(v.timingSales)}`} tone={Math.abs(v.residualValue) < 0.5 ? 'ok' : 'error'} />
+        <Stat label="Residual to explain" value={n2(v.residualValue)} tone={Math.abs(v.residualValue) < 0.5 ? 'ok' : 'error'} sub={Math.abs(v.residualValue) < 0.5 ? 'Reconciled' : 'Needs owner and explanation'} />
+        <Stat label="Dispatch vs invoiced" value={`${n0(v.dispatchDiff)} kg`} sub={`residual ${n2(v.residualDispatch)} kg`} tone={Math.abs(v.residualDispatch) < 0.5 ? 'ok' : 'error'} />
+      </Row>
+      {v.closed ? <Note tone="ok" title="Reconciled">No invoice exceptions, and the value and dispatch bridges close within documented timing differences.</Note> : <Note tone="warn" title="Open items">{`${v.invalid.length} invalid invoice number(s), ${v.pcOpen.length} unknown profit centre(s), residual ${n2(v.residualValue)} in value and ${n2(v.residualDispatch)} kg in dispatch.`}</Note>}
+
+      <Section title="SOPIC invoices" sub="Tap an exception to resolve it." right={<ExportButton filename="annexG-sopic-reconciliation.csv" headers={['Invoice', 'Date', 'Customer', 'Product', 'Profit centre', 'Net kg', 'Value', 'Dispatch kg', 'Status']} rows={all.map((r) => [r.invoiceNo || '(blank)', r.date, r.customerName, r.productId, r.profitCentre, r.netWeight, r.value, r.dispatchKg, r.cancelled ? 'Cancelled' : isPlaceholderInvoice(r.invoiceNo) ? 'Invalid invoice' : !PROFIT_CENTRES.includes(r.profitCentre) ? 'Unknown PC' : (r.resolvedAs ?? 'Matched')])} />}>
+        <Grid cols={cols} rows={all} onPress={(r) => { setKey(r.key); const bad = isPlaceholderInvoice(r.invoiceNo); setAction(bad ? 'valid' : 'pc'); }} />
+      </Section>
+
+      <Section title="Exception register" sub="Finance or Costing. Every exception needs a reference and an explanation.">
+        {exceptions.length === 0 ? <Note tone="ok">No open exception.</Note> : <Text style={{ ...type.footnote, color: palette.text }}>{exceptions.length} open: {exceptions.map((e) => e.invoiceNo || '(blank)').join(', ')}</Text>}
+        {sel ? (
+          <View style={{ gap: 10 }}>
+            <Text style={{ ...type.footnote, fontWeight: '700', color: palette.text }}>Resolving {sel.invoiceNo || '(blank)'} · {sel.customerName} · {n0(sel.value)}</Text>
+            <Chips<Act> value={action} onChange={setAction} options={[{ id: 'valid', label: 'Matched to billing document' }, { id: 'creditNote', label: 'Credit note' }, { id: 'cancelled', label: 'Cancelled (not in ledger)' }, { id: 'pc', label: 'Correct profit centre' }]} />
+            {action === 'pc' ? <Chips<string> label="Correct profit centre" value={newPc} onChange={setNewPc} options={PROFIT_CENTRES.map((p) => ({ id: p, label: p }))} /> : null}
+            {action !== 'cancelled' && action !== 'pc' ? <TextBox label="Billing / posting document reference" value={ref} onChange={setRef} placeholder="e.g. INV-26-1006 or CN-26-014" /> : null}
+            <TextBox label="Explanation" value={note} onChange={setNote} multiline placeholder="What happened and how it was verified" />
+            <Row><Button label="Resolve exception" icon="check" onPress={() => { if (act(s.resolveInvoice(actor, sel.key, { action, ref: ref || (action === 'pc' ? newPc : 'n/a'), note, newPc: action === 'pc' ? newPc : undefined }), 'Exception resolved')) { setKey(null); setRef(''); setNote(''); } }} /></Row>
           </View>
-          <Text style={styles.h}>Six-layer SOPIC bridge (§18.4, Annex G)</Text>
-          <DataTable
-            columns={[
-              { key: 'l', header: 'Layer', width: 220, render: (r) => <Text>{r.layer}</Text> },
-              { key: 's', header: 'Primary source', width: 220, render: (r) => <Text>{r.src}</Text> },
-              { key: 'o', header: 'Control / outcome', width: 320, render: (r) => <Text>{r.out}</Text> },
-              { key: 't', header: '', render: (r) => <StatusChip label={r.tone === 'ok' ? 'reconciled' : r.tone === 'warn' ? 'open items' : 'exceptions'} tone={r.tone} /> },
-            ]}
-            rows={LAYERS.map(([layer, src, out, tone], i) => ({ id: `L${i}`, layer, src, out, tone }))}
-          />
-          <Text style={styles.h}>Invoice population — matched {rec.matched.length}, Invoice-0 {rec.invoiceZeroExceptions.length}, PC exceptions {rec.pcExceptions.length}</Text>
-          <DataTable
-            columns={[
-              { key: 'inv', header: 'Invoice', render: (r) => <Text>{r.invoiceNo}</Text> },
-              { key: 'pc', header: 'PC', render: (r) => <Text>{r.profitCentre}</Text> },
-              { key: 'v', header: 'Value', render: (r) => <Text>{String(r.value)}</Text> },
-              { key: 'd', header: 'Dispatch wt', render: (r) => <Text>{String(r.netWeight)}</Text> },
-              { key: 's', header: 'State', render: (r) => (r.invoiceNo === '0' ? <StatusChip label="invoice-0" tone="error" /> : r.profitCentre === '999' ? <StatusChip label="pc-review" tone="warn" /> : <StatusChip label="matched" tone="ok" />) },
-              { key: 'a', header: '', render: (r) => (r.invoiceNo === '0' || r.profitCentre === '999' ? <Pressable onPress={() => setExc(r)}><Text style={styles.link}>Investigate</Text></Pressable> : <Text>—</Text>) },
-            ]}
-            rows={all}
-          />
-          <Text style={styles.h}>Abnormal / non-cost bridge items (§17.5 — never in normal cost)</Text>
-          <DataTable columns={[{ key: 'i', header: 'Item', width: 220, render: (r) => <Text>{r.item}</Text> }, { key: 't', header: 'Treatment', width: 380, render: (r) => <Text>{r.tr}</Text> }]} rows={ABNORMAL_ITEMS.map(([item, tr], i) => ({ id: `n${i}`, item, tr }))} />
-          <Text style={styles.h}>Close checklist D+1..D+12 + Annex B evidence</Text>
-          <Card padded={false} style={{ marginTop: 10 }}>
-            {CLOSE_STEPS.map((s, i) => {
-              const on = !!done[s.day];
-              return (
-                <Pressable
-                  key={s.day}
-                  onPress={() => setDone({ ...done, [s.day]: !done[s.day] })}
-                  style={[styles.closeRow, i < CLOSE_STEPS.length - 1 && { borderBottomWidth: 1, borderBottomColor: palette.separator }]}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: on }}
-                  accessibilityLabel={`${s.day}: ${s.activity}`}
-                >
-                  <View style={[styles.checkbox, on && { backgroundColor: palette.success, borderColor: palette.success }]}>
-                    {on ? <Icon name="check" size={12} color="#fff" strokeWidth={3} /> : null}
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={styles.step}>{s.day} — {s.activity}</Text>
-                    <Text style={styles.stepSub}>{s.owner} → {s.output}</Text>
-                  </View>
-                  <StatusChip label={on ? 'done' : 'open'} tone={on ? 'ok' : 'neutral'} />
-                </Pressable>
-              );
-            })}
-          </Card>
-        </View>
-      )}
-      <DetailDrawer visible={exc !== null} title={`Exception ${exc?.invoiceNo ?? ''}`} onClose={() => setExc(null)}>
-        <KeyVal k="Order" v={exc?.orderNo ?? ''} />
-        <KeyVal k="Value" v={String(exc?.value ?? '')} />
-        <KeyVal k="Resolution path" v={exc?.invoiceNo === '0' ? 'Billing doc / cancellation / credit note / posting doc (Annex G)' : 'PC mapping + approved reallocation with source ref'} />
-        <FormField label="Owner" value={owner} onChange={setOwner} placeholder="e.g. finance.exec" />
-        <FormField label="Due date" value={due} onChange={setDue} placeholder="2026-10-20" />
-        <PrimaryButton label="Assign + resolve (mock)" onPress={resolve} />
-      </DetailDrawer>
-    </AppShell>
+        ) : <Text style={{ ...type.caption1, color: palette.text3 }}>Tap an invoice above.</Text>}
+      </Section>
+
+      <Section title="Timing differences" sub="Documented timing differences close the bridge. Quantities for dispatch are in kg.">
+        {s.timing.map((t) => (
+          <View key={t.id} style={{ gap: 8, paddingVertical: 4 }}>
+            <Text style={{ ...type.footnote, color: palette.text }}>{t.description} · {t.kind === 'sales' ? n0(t.amount) : `${n0(t.amount)} kg`}</Text>
+            {t.explained ? <StatusChip label={`Explained: ${t.note}`} tone="ok" /> : (
+              <Row>
+                <TextBox label="Explanation and owner" value={tnote[t.id] ?? ''} onChange={(x) => setTnote({ ...tnote, [t.id]: x })} width={320} />
+                <View style={{ justifyContent: 'flex-end' }}><Button label="Explain" size="sm" variant="secondary" onPress={() => act(s.explainTiming(actor, t.id, tnote[t.id] ?? ''), 'Timing difference documented')} /></View>
+              </Row>
+            )}
+          </View>
+        ))}
+      </Section>
+
+      <Section title="Profit-centre bridge (513 / 514 / 517)" sub="Manual reallocation from 514 to 513 or 517 must be separately identifiable.">
+        <Grid cols={[
+          { key: 'p', header: 'Profit centre', width: 140, render: (r: [string, { value: number; weight: number; count: number }]) => <T bold>{r[0]}</T> },
+          { key: 'n', header: 'Invoices', width: 90, align: 'right', render: (r) => String(r[1].count) },
+          { key: 'w', header: 'Net kg', width: 110, align: 'right', render: (r) => n0(r[1].weight) },
+          { key: 'v', header: 'Value', width: 130, align: 'right', render: (r) => n0(r[1].value) },
+        ]} rows={Object.entries(v.pcSummary)} />
+      </Section>
+
+      <Section title="Cost-to-financial reconciliation (§18.2)" sub="Financial profit = cost profit + income excluded from cost accounts - expenses excluded ± stock valuation difference ± other items. Enter the reconciling items; each needs an owner and closure status.">
+        <Row>
+          <Stat label="Cost profit (matched sales, before cost)" value={n0(costProfit)} sub="Use Profitability for the margin" />
+          <NumInput label="+ Income excluded from cost accounts" value={exInc} onChange={setExInc} />
+          <NumInput label="- Expenses excluded (fines, CSR, abnormal)" value={exExp} onChange={setExExp} />
+          <NumInput label="± Stock valuation difference" value={stock} onChange={setStock} />
+          <NumInput label="± Other reconciliation items" value={other} onChange={setOther} />
+        </Row>
+        <Stat label="Financial result implied" value={n0(finProfit)} sub="cost profit + income - expenses ± stock ± other" />
+      </Section>
+      <Note tone="info" title="Source note">SOPIC Sales (Sep 2026) and the ledger are encrypted in the reference set. Invoices, the ledger total and dispatch quantities are labelled assumptions; the control logic (Invoice No. 0, profit centre, dispatch bridge) follows manual §18.4.</Note>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  h: { ...type.headline, color: palette.text, marginTop: 20, marginBottom: 10, fontFamily: fontStack } as never,
-  step: { ...type.footnote, color: palette.text, fontWeight: '600', fontFamily: fontStack } as never,
-  stepSub: { ...type.caption1, color: palette.text3, marginTop: 2, fontFamily: fontStack } as never,
-  link: { color: palette.tint, fontWeight: '700', fontFamily: fontStack },
-  closeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10 },
-  checkbox: { width: 20, height: 20, borderRadius: 6, borderWidth: 1, borderColor: palette.borderStrong, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.card },
-});

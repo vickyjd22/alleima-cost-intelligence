@@ -1,113 +1,93 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
-import { AppShell } from '../../src/components/AppShell';
-import { PageHeader } from '../../src/components/PageHeader';
-import { DataTable } from '../../src/components/DataTable';
-import { StatusChip } from '../../src/components/StatusChip';
-import { ConfirmDialog } from '../../src/components/Feedback';
-import { DetailDrawer, KeyVal } from '../../src/components/DetailDrawer';
-import { FormField } from '../../src/components/FormField';
-import { Skeleton, useMockLoading } from '../../src/components/Skeleton';
-import { Button, Callout, SectionHeader } from '../../src/components/ui';
-import { useToast } from '../../src/components/Toast';
+import { StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Button } from '../../src/components/ui';
+import { Chips, Note, Row, Screen, Stat, useAct } from '../../src/components/v2/kit';
 import { useSession } from '../../src/store/session';
-import { audit } from '../../src/lib/audit';
-import { demoDb, resetDemo } from '../../src/mocks/demo';
+import { PERSONAS } from '../../src/domain/personas';
+import { waitingOn } from '../../src/domain/workflow';
+import { QuickApproval } from '../../src/components/v2/QuickApproval';
+import { useScenario } from '../../src/store/scenario';
+import { useActor } from '../../src/store/actor';
+import { pendingFor } from '../../src/store/selectors';
+import { CHAINS, isOpen, type ApprovalKind } from '../../src/domain/workflow';
 import { fontStack, palette, type } from '../../src/theme/tokens';
 
+type Tab = 'mine' | 'open' | 'done';
+
 export default function Approvals() {
-  const { roles, email } = useSession();
-  const toast = useToast();
-  const loading = useMockLoading();
-  const [confirm, setConfirm] = useState<string | null>(null);
-  const [reason, setReason] = useState('');
-  const [detail, setDetail] = useState<string | null>(null);
-  const [, bump] = useState(0);
+  const s = useScenario();
+  const actor = useActor();
+  const router = useRouter();
+  const act = useAct();
+  const actAs = useSession((x) => x.actAs);
+  const [tab, setTab] = useState<Tab>('mine');
+  const [kind, setKind] = useState<ApprovalKind | 'all'>('all');
 
-  function decide(id: string, decision: 'approved' | 'rejected'): void {
-    if (decision === 'rejected' && !reason.trim()) {
-      toast.show('Rejection needs a reason (mock guard).');
-      return;
-    }
-    const item = demoDb.approvals.find((a) => a.id === id);
-    if (item) item.status = decision;
-    audit(email ?? 'demo', `approval.${decision}`, `${id} reason: ${reason || '—'} (mock)`);
-    toast.show(`${id} ${decision} — audit recorded (mock).`);
-    setConfirm(null);
-    setReason('');
-    setDetail(null);
-    bump((x) => x + 1);
-  }
-
-  const pending = demoDb.approvals.filter((a) => a.status === 'pending').length;
-  const selected = demoDb.approvals.find((a) => a.id === detail);
+  const mine = pendingFor(s, actor.uid, actor.roles);
+  const open = s.approvals.filter(isOpen);
+  const done = s.approvals.filter((a) => !isOpen(a));
+  const base = tab === 'mine' ? mine : tab === 'open' ? open : done;
+  const rows = base.filter((a) => kind === 'all' || a.kind === kind);
+  const kinds = Array.from(new Set(s.approvals.map((a) => a.kind)));
+  const rejected = s.approvals.filter((a) => a.status === 'Rejected').length;
 
   return (
-    <AppShell roles={roles}>
-      <PageHeader
-        eyebrow="Controls"
-        title="Approvals"
-        sub={`Maker-checker queue · maker and checker must differ · ${pending} pending`}
-        right={<Button label="Reset demo queue" size="sm" variant="secondary" icon="refresh" onPress={() => { resetDemo(); bump((x) => x + 1); toast.show('Demo queue reset.'); }} />}
-      />
-
-      {pending === 0 && !loading ? (
-        <View style={{ marginBottom: 14 }}>
-          <Callout tone="ok" title="Queue clear" compact>
-            All decisions recorded with reasons. Auditors see this queue read-only with the full history.
-          </Callout>
+    <Screen
+      eyebrow="Maker-checker"
+      title="Approvals Inbox"
+      sub="Each card shows what is being asked, what it does to cost, who must act next and the Approve / Reject buttons. Switch role at the top to act as the next person in the chain."
+    >
+      <Row>
+        <Stat icon="listChecks" label="Waiting for you" value={String(mine.length)} sub={`as ${actor.name}`} tone={mine.length ? 'warn' : 'ok'} />
+        <Stat icon="clock" label="Open in total" value={String(open.length)} sub="draft, in review or rejected" />
+        <Stat icon="checkCircle" label="Completed" value={String(done.length)} sub="approved or withdrawn" tone="ok" />
+        <Stat icon="x" label="Rejected, to fix" value={String(rejected)} sub="returned to the maker" tone={rejected ? 'error' : undefined} />
+      </Row>
+      <Chips<Tab> value={tab} onChange={setTab} options={[
+        { id: 'mine', label: `Waiting for me (${mine.length})` },
+        { id: 'open', label: `All open (${open.length})` },
+        { id: 'done', label: `Completed (${done.length})` },
+      ]} />
+      <Chips<ApprovalKind | 'all'> value={kind} onChange={setKind} options={[{ id: 'all', label: 'All types' }, ...kinds.map((k) => ({ id: k, label: CHAINS[k].label }))]} />
+      {rows.length === 0 ? (
+        <View style={{ gap: 10 }}>
+          <Note tone="info" title={tab === 'mine' ? `Nothing is waiting for ${actor.name}` : 'No records in this list'}>
+            {tab === 'mine' && open.length > 0
+              ? 'Other people have open requests. Tap a person below to act as them.'
+              : tab === 'mine'
+                ? 'No request is open anywhere. Earlier steps may already have approved the seeded ones. Use Prepare in the Demo Guide, or start a change from Rate Cards, Productivity Tables, Routing or Cost Runs.'
+                : 'Nothing in this list yet.'}
+          </Note>
+          {tab === 'mine' && open.length > 0 ? (
+            <Row>
+              {PERSONAS.map((p) => {
+                const n = pendingFor(s, p.uid, p.roles).length;
+                if (!n || p.uid === actor.uid) return null;
+                const first = pendingFor(s, p.uid, p.roles)[0];
+                const w = first ? waitingOn(first) : null;
+                return <Button key={p.id} label={`${p.name} (${n})${w ? ` · ${w.label}` : ''}`} size="sm" variant="secondary" icon="userCheck" onPress={() => actAs(p.id)} />;
+              })}
+            </Row>
+          ) : null}
+          {tab === 'mine' && open.length === 0 ? (
+            <Row>
+              <Button label="Open the Demo Guide" icon="presentation" onPress={() => router.push('/(app)/demo-guide' as never)} />
+              <Button label="Reset to sample data" variant="secondary" icon="rotateCcw" onPress={() => { s.reset(); act({ ok: true, errors: [] }, 'Sample data restored'); }} />
+            </Row>
+          ) : null}
         </View>
-      ) : null}
-
-      {loading ? (
-        <Skeleton />
       ) : (
-        <DataTable
-          columns={[
-            { key: 'id', header: 'ID', width: 110, render: (r) => <Text>{r.id}</Text> },
-            { key: 'k', header: 'Kind', width: 210, render: (r) => <Text>{r.kind}</Text> },
-            { key: 'm', header: 'Maker', width: 140, render: (r) => <Text>{r.maker}</Text> },
-            { key: 's', header: 'Status', width: 130, render: (r) => <StatusChip label={r.status} tone={r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'error' : 'warn'} /> },
-            { key: 'r', header: '', width: 110, render: (r) => (r.status === 'pending' ? <Button label="Review" size="sm" onPress={() => setDetail(r.id)} /> : <Button label="Open" size="sm" variant="ghost" onPress={() => setDetail(r.id)} />) },
-          ]}
-          rows={demoDb.approvals}
-        />
+        <View style={styles.list}>
+          {rows.map((r) => <QuickApproval key={r.id} rec={r} />)}
+        </View>
       )}
-
-      <SectionHeader title="How this control works" description="Enforced server-side in production." style={{ marginTop: 26 }} />
-      <Callout tone="neutral" compact>
-        Approval requires maker ≠ checker, an explicit decision and a reason on rejection. Every action writes an immutable audit entry with actor and timestamp.
-      </Callout>
-
-      <DetailDrawer visible={detail !== null} title={detail ?? ''} onClose={() => setDetail(null)}>
-        <KeyVal k="Kind" v={selected?.kind ?? ''} />
-        <KeyVal k="Reference" v={selected?.ref ?? ''} />
-        <KeyVal k="Maker" v={selected?.maker ?? ''} />
-        <KeyVal k="Status" v={selected?.status ?? ''} />
-        <KeyVal k="Enforcement" v="Server checks maker ≠ checker + reason on reject" />
-        {selected?.status === 'pending' ? (
-          <View style={{ marginTop: 14, gap: 10 }}>
-            <FormField label="Reason (required to reject)" value={reason} onChange={setReason} placeholder="e.g. rate base year wrong" />
-            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              <Button label="Approve" icon="check" variant="success" onPress={() => setConfirm(selected.id)} />
-              <Button label="Reject with reason" icon="x" variant="danger" onPress={() => decide(selected.id, 'rejected')} />
-            </View>
-          </View>
-        ) : (
-          <Text style={{ ...type.caption1, color: palette.text3, fontFamily: fontStack } as never}>
-            This item is already {selected?.status}; history is preserved.
-          </Text>
-        )}
-      </DetailDrawer>
-
-      <ConfirmDialog
-        visible={confirm !== null}
-        title={`Approve ${confirm ?? ''}?`}
-        message="Approval is enforced server-side with an audit entry. You cannot approve your own submission in production."
-        confirmLabel="Approve (mock)"
-        onConfirm={() => { if (confirm) decide(confirm, 'approved'); }}
-        onCancel={() => setConfirm(null)}
-      />
-    </AppShell>
+      <Text style={styles.cap}>Rules shown here: APR-01 the maker cannot approve · APR-02 a decision on an old version is blocked · a reject needs a reason.</Text>
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  list: { gap: 12 },
+  cap: { ...type.caption1, color: palette.text3, fontFamily: fontStack } as never,
+});

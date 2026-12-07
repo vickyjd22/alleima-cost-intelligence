@@ -1,0 +1,289 @@
+[
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "S01_Data_Source_Use",
+  "rows": 37,
+  "cols": 14,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M01_Cost_Centre",
+  "rows": 123,
+  "cols": 19,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M02_Flow_Master",
+  "rows": 9,
+  "cols": 12,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M03_Product_Master",
+  "rows": 5,
+  "cols": 21,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M04_Customer_Order",
+  "rows": 5,
+  "cols": 18,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M05_Material_Master",
+  "rows": 5,
+  "cols": 14,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T01_RM_Heat_Bar",
+  "rows": 5,
+  "cols": 21,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M06_BOM",
+  "rows": 5,
+  "cols": 18,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M07_Routing",
+  "rows": 5,
+  "cols": 21,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M08_Work_Centre",
+  "rows": 5,
+  "cols": 15,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M09_Machine_Rate",
+  "rows": 5,
+  "cols": 19,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M10_Labour_Rate",
+  "rows": 5,
+  "cols": 15,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T02_Utility_Input",
+  "rows": 5,
+  "cols": 16,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T03_Production_Input",
+  "rows": 5,
+  "cols": 24,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T04_Cost_Input_GL",
+  "rows": 203,
+  "cols": 18,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M11_Allocation_Driver",
+  "rows": 23,
+  "cols": 13,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M12_GL_Allocation_Key",
+  "rows": 203,
+  "cols": 12,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M13_Overhead_Config",
+  "rows": 5,
+  "cols": 15,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M14_Standard_Cost",
+  "rows": 5,
+  "cols": 28,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T05_Costing_Run",
+  "rows": 5,
+  "cols": 33,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T06_WIP_Input",
+  "rows": 5,
+  "cols": 25,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T07_Quality_Input",
+  "rows": 5,
+  "cols": 18,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T08_Scrap_Recovery",
+  "rows": 5,
+  "cols": 16,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M15_Currency",
+  "rows": 5,
+  "cols": 9,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M16_Cost_Parameters",
+  "rows": 9,
+  "cols": 12,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "M17_Validation_Rules",
+  "rows": 11,
+  "cols": 11,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T09_Approval_Workflow",
+  "rows": 5,
+  "cols": 13,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "T10_Monthly_Close",
+  "rows": 15,
+  "cols": 12,
+  "status": "readable"
+ },
+ {
+  "file": "Draft_Alleima_Costing_Software_Input_Template_SOW_Integrated_2026-27.xlsb",
+  "sheet": "R01_Report_Config",
+  "rows": 13,
+  "cols": 12,
+  "status": "readable"
+ },
+ {
+  "file": "Alleima_India_Cost_Accounting_Manual_Updated_V2_0.pdf",
+  "sheet": "55 pages",
+  "rows": 55,
+  "cols": 0,
+  "status": "readable"
+ },
+ {
+  "file": "1d6b4e54-c970-45ba-884e-905e0bec4926.png",
+  "sheet": "Slide 111: Productivity tables",
+  "rows": 14,
+  "cols": 9,
+  "status": "readable"
+ },
+ {
+  "file": "d73a1417-28b4-40cf-8979-563408caf69d.png",
+  "sheet": "Slide 115: Calculating the standard cost",
+  "rows": 12,
+  "cols": 9,
+  "status": "readable"
+ },
+ {
+  "file": "Conversion Cost Allocation Format - Sep 2026.xlsx",
+  "sheet": "(encrypted)",
+  "rows": 0,
+  "cols": 0,
+  "status": "encrypted"
+ },
+ {
+  "file": "ProcessRoutingPrintReport.xlsx",
+  "sheet": "(encrypted)",
+  "rows": 0,
+  "cols": 0,
+  "status": "encrypted"
+ },
+ {
+  "file": "Routing_BOM_Templates Alleima.xlsx",
+  "sheet": "(encrypted)",
+  "rows": 0,
+  "cols": 0,
+  "status": "encrypted"
+ },
+ {
+  "file": "Offer_for_Setting_up_of_Costing_System_/CC Report Sep 2026.XLSX",
+  "sheet": "(encrypted)",
+  "rows": 0,
+  "cols": 0,
+  "status": "encrypted"
+ },
+ {
+  "file": "Offer_for_Setting_up_of_Costing_System_/PPC Sep 2026.xlsx",
+  "sheet": "(encrypted)",
+  "rows": 0,
+  "cols": 0,
+  "status": "encrypted"
+ },
+ {
+  "file": "Offer_for_Setting_up_of_Costing_System_/Product Master 13102026.xlsx",
+  "sheet": "(encrypted)",
+  "rows": 0,
+  "cols": 0,
+  "status": "encrypted"
+ },
+ {
+  "file": "Offer_for_Setting_up_of_Costing_System_/RM BAR Stock statement 30092026.xlsx",
+  "sheet": "(encrypted)",
+  "rows": 0,
+  "cols": 0,
+  "status": "encrypted"
+ },
+ {
+  "file": "Offer_for_Setting_up_of_Costing_System_/SOPIC Sales Sep 20226.xlsx",
+  "sheet": "(encrypted)",
+  "rows": 0,
+  "cols": 0,
+  "status": "encrypted"
+ },
+ {
+  "file": "Offer_for_Setting_up_of_Costing_System_/WIP Report Sep 2026.xlsx",
+  "sheet": "(encrypted)",
+  "rows": 0,
+  "cols": 0,
+  "status": "encrypted"
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "category": "Quality Control",
+  "measure": "Specific Product quantity or Flow quantity",
+  "frequency": "Monthly"
+ },
+ {
+  "category": "Supply Chain/Logistics",
+  "measure": "Weight (tonnage) of materials handled, number of purchase orders, or inventory value",
+  "frequency": "Monthly"
+ },
+ {
+  "category": "Supply Chain/Logistics",
+  "measure": "Product or Flow base",
+  "frequency": "Monthly"
+ },
+ {
+  "category": "Utilities",
+  "measure": "Metered consumption of Flow",
+  "frequency": "Monthly"
+ },
+ {
+  "category": "Admin/General",
+  "measure": "User licenses, system usage hours, data storage volume, network traffic, support tickets",
+  "frequency": "Monthly"
+ },
+ {
+  "category": "Salaries & wages for Alleima & non Alleima Employees",
+  "measure": "Flow wise personnel allocated",
+  "frequency": "Monthly"
+ },
+ {
+  "category": "Salaries & wages for Alleima & non Alleima Employees",
+  "measure": "Flow wise personnel allocated",
+  "frequency": "Monthly"
+ },
+ {
+  "category": "Salaries & wages for Alleima & non Alleima Employees",
+  "measure": "Flow wise project",
+  "frequency": "Monthly"
+ }
+]

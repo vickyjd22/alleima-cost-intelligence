@@ -1,80 +1,75 @@
-# Alleima Cost Intelligence: Client Review Plan
+# Alleima Cost Intelligence: Client Review Plan (v2)
 
-The application has been cut down to 17 screens. They are arranged in the order the costing process runs, and each role sees only its own screens. The other 27 screens are hidden from navigation. Their code is still there, and they can be brought back by removing `hidden` in `src/config/modules.ts`.
+The app now follows the cost accounting manual end to end: masters, standard cost, production, actual cost and variance, profit, reconciliation and month close, with every change approved by a second person. All calculations run live from the inputs, and every figure opens a "Show the working" panel (formula, your numbers, inputs, source).
 
-## 1. The costing process (sidebar order)
+## 1. How to open it
 
-| Step | Screen | What it shows | Formula used |
-|---|---|---|---|
-| Home | Dashboard | Products, active work orders, WIP, batch cost, yield | Live from inputs |
-| 1 · Order & Masters | Product & Work Order | Choose product, enter customer and batch qty, create the WO | — |
-| | BOM & Route | Raw Material → Cutting → Forming → Heat Treatment → Testing → Packing, with qty, machine and cost centre | — |
-| | Cost Centres | Cost centre master | — |
-| 2 · Production | Traveller Card | Stage-by-stage status of the work order | — |
-| | Production Entry | RM, machine, labour, utility and overhead inputs | Qty × Rate, Hours × Rate, KWH × Rate |
-| | Yield & Scrap | Input against good output | Yield % = Good Output ÷ Input × 100 |
-| 3 · Costing | Cost Calculation | Cost build-up, cost per KG, WIP | Total = M + Mc + L + U + OH; Cost/KG = Total ÷ Good Output; WIP = Material + Conversion to date |
-| | WIP Valuation | Open WIP by stage | — |
-| | Variance Analysis | Actual against standard | — |
-| | Product Cost Sheet | Printable cost sheet | — |
-| 4 · Profit & Close | Profitability | Revenue, profit, margin, waterfall chart | Revenue = Rate × Shipment; Profit = Revenue − Cost |
-| | Customer Profitability | Margin by customer | — |
-| | Cost-to-Ledger Reconciliation | Costing tied back to finance (SOPIC) | — |
-| | Monthly Cost Close | Close checklist | — |
-| 5 · Reports | Management Dashboard | Yield trend, cost trend, monthly production, top cost drivers | Current batch plus sample history |
-| | PDF Export | Cost sheet and profit summary as a PDF | — |
+`npm run web`, then on the login screen choose **Enter as...** and one of 12 roles. No password. A role switcher at the top of every screen changes role without signing out, and each role has its own identity so maker and checker are always different people. Real Firebase login is on the second tab. **Reset to sample** (Dashboard or Demo Guide) restores the starting data.
 
-## 2. What each role sees
+## 2. Screens, in process order
 
-| Screen | Management | Costing | Finance | Production Mgr | Operator |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Dashboard | ✔ | ✔ | ✔ | ✔ (no cost tiles) | ✔ (no cost tiles) |
-| Product & Work Order | ✔ | ✔ | | ✔ | ✔ |
-| BOM & Route | ✔ | ✔ | | ✔ | ✔ |
-| Cost Centres | ✔ | ✔ | ✔ | | |
-| Traveller Card | ✔ | ✔ | | ✔ | ✔ |
-| Production Entry | ✔ | ✔ | | ✔ | ✔ |
-| Yield & Scrap | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Cost Calculation | ✔ | ✔ | ✔ | | |
-| WIP Valuation | ✔ | ✔ | ✔ | ✔ | |
-| Variance Analysis | ✔ | ✔ | ✔ | ✔ | |
-| Product Cost Sheet | ✔ | ✔ | ✔ | | |
-| Profitability | ✔ | ✔ | ✔ | | |
-| Customer Profitability | ✔ | ✔ | ✔ | | |
-| Cost-to-Ledger Reconciliation | ✔ | ✔ | ✔ | | |
-| Monthly Cost Close | ✔ | ✔ | ✔ | | |
-| Management Dashboard | ✔ | ✔ | ✔ | | |
-| PDF Export | ✔ | ✔ | ✔ | | |
-| **Total** | **17** | **17** | **13** | **8** | **6** |
+| Step | Screen | What it does |
+|---|---|---|
+| Home | Dashboard | Waiting-for-you count, open approvals, effective standard costs, WIP, reconciliation and allocation status |
+| Home | Approvals Inbox | Every governed change with its chain, "Waiting on", switch-and-act, approve / reject with comment, history |
+| 1 Masters | Products & Alloys | Product master, standard cost summary |
+| | Routing & BOM | Operations, incoming size, kg per 100 kg output, material lines. Draft edits show the cost impact, then go for approval |
+| | Cost Centres (Annexure H) | 127 manual lines joined to the 119 template centres with Flow |
+| | Productivity Tables | Slide 111 grid, lookup tester, change request with impact on standard cost |
+| | Rate Cards | Budget pool ÷ hours, variable and fixed, machine-hour rate, change request with impact |
+| 2 Standard Cost | Standard Cost Calculator | Material + conversion per operation, what-if on every driver, slide 115 check |
+| | Cost Runs & Cost Sheet | Run lifecycle, immutable approved runs, version comparison, Annexure A sheet (standard, actual, variance), print |
+| 3 Production | Work Orders | Create from the effective standard, WO-01 / WO-03 gates, traveller card, reserve, issue, quality clearance |
+| | Production Entry | Input, good, scrap, reject, rework and hours per operation with reconciliation to the prior stage |
+| | RM Heat / Bar Stock | Heat balances, landed rate against standard, receipts, issues, INV-02 |
+| 4 Actual & Variance | WIP Valuation & Ageing | Standard stage value, cost incurred, 30/60/90 ageing, write-off approval |
+| | Actual vs Standard Variance | Price, usage, scrap recovery, efficiency, yield analysis, Annexure D investigation, cost-centre variance |
+| | Service Cost Allocation | Pools to receiving centres on drivers, pool = allocated gate, manual override approval |
+| 5 Profit & Close | Profitability | Margin waterfall, by customer / product / profit centre, sensitivity |
+| | Sales & Ledger Reconciliation | SOPIC to ledger and dispatch, Invoice No. 0 register, profit-centre bridge, timing differences, Annex G export |
+| | Monthly Cost Close | D+1 to D+12, enhanced controls, Annexure B, sign-off, lock, unlock |
+| Governance | Management KPI Dashboard | Manual §23 KPIs with triggers, gross profit bridge |
+| | Audit Trail, RACI & CRA-1 | Audit trail, live validation rules V001-V007, RACI, maker-checker chains, CRA-1 |
+| | Demo Guide | Six scripted scenarios with persona, screen and expected numbers |
+| | Data Lineage & Assumptions | What is real and what is assumed |
 
-Operators and the production manager never see rupee values. The step tracker at the top of each guided screen, and the Back/Next buttons, skip any step the role cannot open.
+## 3. Roles
 
-## 3. Demo script (about 30 minutes)
+| Role | Can do |
+|---|---|
+| Costing Analyst | Maker: rates, productivity, runs, allocation, close sign-off, unlock request |
+| Costing Manager | Checker of the analyst's work |
+| Finance Controller | Approves rates and runs, reconciles, closes |
+| Plant Head | Policy, close sign-off and unlock approval |
+| Production Manager | Work orders, production, WIP and abnormal loss requests, owner step of variances |
+| Process Engineer | Products, routing, productivity changes |
+| Shop-floor Supervisor | Production entries |
+| Stores Executive | Stock receipts, issues, material reservation |
+| Quality Engineer | Quality clearance |
+| Sales Manager | Order and customer profitability |
+| Cost Auditor | Read-only access to the audit views |
+| System Admin | All screens, no approvals |
 
-Sign in with one of the demo buttons. The password for every account is `Demo1234!`.
+Roles outside the cost team do not see rupee values (menu is built from the module registry).
 
-1. **Production Manager** (`production@alleima.example`, 5 min): Dashboard → Product & Work Order (create WO001, 1000 KG) → BOM & Route → Traveller Card → Production Entry → Yield & Scrap (940 KG gives 94%, 60 KG scrap).
-2. **Costing Manager** (`costing@alleima.example`, 10 min): Production Entry (change RM rate live) → Cost Calculation (₹3,47,000, ₹369/KG, WIP ₹1,27,000) → Variance Analysis → Product Cost Sheet.
-3. **Finance** (`finance@alleima.example`, 8 min): Profitability (₹450 × 940 = ₹4,23,000, profit ₹76,000, margin 17.97%) → Cost-to-Ledger Reconciliation → Monthly Cost Close.
-4. **Management** (`demo@alleima.example`, 5 min): Management Dashboard → PDF Export.
-5. **Operator** (`operator@alleima.example`, 2 min): shows the reduced menu, with no cost data.
+## 4. Data used
 
-Use **Reset sample data** on the Dashboard to restore the manual's example values between runs.
+Real: slide 115 routing, yields, rates and productivities for product 4156768; slide 111 productivity grid; cost centre master (manual Annexure H, template M01); G/L allocation keys, validation rules, close steps and report catalogue (template); manual formulas and controls.
 
-## 4. Hidden for this review
+Assumed and labelled in the app: products 4156801-4156803, their rates and budget hours, heats, work orders, production quantities, SOPIC invoices, ledger total, service pools and month data. **Nine of the ten Excel files in References are Office-encrypted** and could not be read. To replace the assumptions, remove the protection (or share the password), then run `scripts/dumpReferences.py` and `scripts/extractReferences.py`.
 
-These screens are out of agreed scope, or they duplicate a screen above:
+## 5. Questions to confirm
 
-- Approvals, Exception Centre, Audit Readiness, Admin & Audit
-- Imports, Integrations
-- Cost Allocation Engine, Standard Cost Simulator, Costing Workbench
-- Production Planning, Inventory, Engineering, Quality, Production Data Capture
-- Legacy duplicates: Overview, Guided Journey, Work Orders & Travellers, Work Order Mgmt, Product Master (full), BOM Management, Routing Designer, Reports & Analytics, Product Profitability, Yield & Scrap Analytics, Management Analytics, Client Review, Notifications
+1. The formulas in `docs/FORMULA_REGISTER.md`.
+2. Currency of slide 115 and budget hours of its cost centres.
+3. Variance materiality threshold, S&D rate, ageing norms.
+4. The approval chains in the Approvals screen against your internal policy.
+5. Whether productivity tables also differ by grade.
 
-## 5. Questions to confirm with the client
+## 6. Review aids on every screen (UX revamp)
 
-1. Does the step order match how Alleima runs costing each month?
-2. Is the role-to-screen matrix in section 2 correct? Should Finance see BOM & Route or Production Entry?
-3. Are the formulas in section 1 the ones the costing manual uses, and are they enough for phase 1?
-4. Which hidden module is needed next (for example approvals, or allocation of overheads to cost centres)?
-5. Which items need real data next (RM rates, machine hour rates, labour rates, utility rates, overhead basis)?
+- **Dashboard** follows the TaskFlow layout: four KPI tiles, standard-cost chart (bars: cost per kg, line: yield), "Who needs to act" (tap a person to act as them), recent activity, the guided-demo card, progress rings and the month-close card. Approval cards for the acting role sit under the charts.
+- **How this screen works** (top of every screen, collapsible): what you can change, what is calculated, who approves, and what to check with the manager. Content lives in `src/domain/guides.ts`.
+- **Approval cards** appear on the screen where the change was made and in the Approvals Inbox. Each shows what changes, the effect on standard cost per product (before, after, difference), the chain with the current step, and Approve / Reject. A person who cannot act sees why and a button to switch to the person who can. After a step is approved, the card says who is next.
+- **Show the working**: any figure marked with (i) opens the formula, the numbers, the inputs and the source.
+- Implementation: `src/components/v2/` (`kit.tsx`, `ScreenFrame.tsx`, `QuickApproval.tsx`), `src/store/describe.ts`.

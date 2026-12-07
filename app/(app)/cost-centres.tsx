@@ -1,122 +1,72 @@
-import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
-import { AppShell } from '../../src/components/AppShell';
-import { PageHeader } from '../../src/components/PageHeader';
-import { DataTable } from '../../src/components/DataTable';
-import { SearchField, PeriodSelector } from '../../src/components/Filters';
+import React, { useMemo, useState } from 'react';
+import { Text, TextInput, View } from 'react-native';
 import { StatusChip } from '../../src/components/StatusChip';
-import { DetailDrawer, KeyVal } from '../../src/components/DetailDrawer';
-import { FormField, PrimaryButton } from '../../src/components/FormField';
-import { Skeleton, useMockLoading } from '../../src/components/Skeleton';
 import { ExportButton } from '../../src/components/ExportButton';
-import { useToast } from '../../src/components/Toast';
-import { Button, Callout } from '../../src/components/ui';
-import { palette } from '../../src/theme/tokens';
-import { useSession } from '../../src/store/session';
-import { costCentreSchema } from '../../src/lib/validation';
-import { audit } from '../../src/lib/audit';
-import { CC_MASTER, CC_DEPT_SUMMARY, CC_EXCEPTIONS, type CCRow, type CCType } from '../../src/mocks/manual';
+import { Chips, Col, Grid, Note, Row, Screen, Section, Stat, T } from '../../src/components/v2/kit';
+import { CC_DEPT_SUMMARY, CC_EXCEPTIONS, CC_MASTER, type CCRow } from '../../src/mocks/manual';
+import templateCcs from '../../src/data/alleima/costCentres.json';
+import { useScenario } from '../../src/store/scenario';
+import { fontStack, palette, radius, type } from '../../src/theme/tokens';
 
-const TYPES: ('all' | CCType)[] = ['all', 'production', 'service', 'project', 'reporting'];
-const TONE = { all: 'neutral', production: 'info', service: 'neutral', project: 'warn', reporting: 'error' } as const;
+interface TplCc { code: string; name: string; responsible: string; flow: string; profitCentre: string; status: string }
+const TPL = templateCcs as TplCc[];
+
+interface Row2 extends CCRow { flow: string; responsible: string; pc: string; inTemplate: boolean; hasRate: boolean }
 
 export default function CostCentres() {
-  const router = useRouter();
-  const { roles, email } = useSession();
-  const toast = useToast();
-  const loading = useMockLoading();
+  const cards = useScenario((s) => s.masters.cards);
   const [q, setQ] = useState('');
-  const [type, setType] = useState<(typeof TYPES)[number]>('all');
-  const [showExc, setShowExc] = useState(false);
-  const [detail, setDetail] = useState<CCRow | null>(null);
-  const [showNew, setShowNew] = useState(false);
-  const [form, setForm] = useState({ code: '', description: '', department: 'Hot Flow', type: 'production', owner: '', driver: 'machine-hrs' });
-  const [err, setErr] = useState<string | null>(null);
+  const [flow, setFlow] = useState<string>('all');
+  const [typ, setTyp] = useState<string>('all');
 
-  const counts = TYPES.slice(1).map((t) => ({ t, n: CC_MASTER.filter((r) => r.type === t).length }));
-  const rows = CC_MASTER.filter(
-    (r) => (type === 'all' || r.type === type) && (r.code + r.desc + r.dept).toLowerCase().includes(q.toLowerCase()),
-  ).map((r) => ({ ...r, id: r.code }));
+  const rows = useMemo<Row2[]>(() => CC_MASTER.map((r) => {
+    const t = TPL.find((x) => x.code === r.code);
+    return { ...r, flow: t ? (t.flow || 'Unclassified') : 'Not in template', responsible: t?.responsible ?? '', pc: t?.profitCentre ?? '', inTemplate: !!t, hasRate: !!cards[r.code] };
+  }), [cards]);
 
-  function create(): void {
-    const parsed = costCentreSchema.safeParse({ ...form, uom: 'hr', active: true });
-    if (!parsed.success) {
-      setErr(parsed.error.issues[0]?.message ?? 'Check fields');
-      return;
-    }
-    setErr(null);
-    setShowNew(false);
-    audit(email ?? 'demo', 'cc.create', `${form.code} (mock — needs Costing+Finance+Operations approval)`);
-    toast.show(`CC ${form.code} drafted — §4.6 approval required before ERP activation (mock).`);
-  }
+  const filtered = rows.filter((r) => (flow === 'all' || r.flow === flow) && (typ === 'all' || r.type === typ) && `${r.code} ${r.desc} ${r.dept}`.toLowerCase().includes(q.toLowerCase()));
+  const flows = Array.from(new Set(rows.map((r) => r.flow)));
+  const unclassified = rows.filter((r) => r.flow === 'Unclassified').length;
+
+  const cols: Col<Row2>[] = [
+    { key: 'c', header: 'Cost centre', width: 110, render: (r) => <T bold>{r.code}</T> },
+    { key: 'd', header: 'Description', width: 250, render: (r) => r.desc },
+    { key: 'dp', header: 'Department', width: 140, render: (r) => r.dept },
+    { key: 't', header: 'Class (§4.5)', width: 110, render: (r) => <StatusChip label={r.type} tone={r.type === 'production' ? 'info' : r.type === 'service' ? 'neutral' : r.type === 'reporting' ? 'error' : 'warn'} /> },
+    { key: 'f', header: 'Flow (template)', width: 120, render: (r) => <StatusChip label={r.flow} tone={r.flow === 'Unclassified' || r.flow === 'Not in template' ? 'warn' : 'ok'} /> },
+    { key: 'pc', header: 'Profit centre', width: 90, render: (r) => r.pc || '-' },
+    { key: 'o', header: 'Responsible', width: 150, render: (r) => r.responsible || '-' },
+    { key: 'dr', header: 'Driver', width: 140, render: (r) => r.driver },
+    { key: 'rc', header: 'Rate card', width: 90, render: (r) => (r.hasRate ? 'Yes' : '-') },
+  ];
 
   return (
-    <AppShell roles={roles}>
-      <PageHeader
-        title={`Cost Centres — ${CC_MASTER.length} source records (Annexure H)`}
-        sub="§4: listing is the source population, not an approval. Classify before allocating (§4.6)."
-        right={<PeriodSelector />}
-      />
-      {loading ? (
-        <Skeleton lines={6} />
-      ) : (
-        <View>
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-            {counts.map((c) => (
-              <StatusChip key={c.t} label={`${c.t} ${c.n}`} tone={TONE[c.t]} />
-            ))}
-            <Button label={`${showExc ? 'Hide' : 'Show'} ${CC_EXCEPTIONS.length} master-data exceptions`} size="sm" variant="ghost" icon="triangleAlert" onPress={() => setShowExc(!showExc)} />
-          </View>
-          {showExc ? (
-            <DataTable columns={[{ key: 'c', header: 'Code', render: (r) => <Text>{r.code}</Text> }, { key: 'i', header: 'Exception — reconcile before manual is effective', width: 420, render: (r) => <Text>{r.issue}</Text> }]} rows={CC_EXCEPTIONS.map((e) => ({ ...e, id: e.code }))} />
-          ) : null}
-          <View style={{ flexDirection: 'row', gap: 8, marginVertical: 12, flexWrap: 'wrap' }}>
-            {TYPES.map((t) => (
-              <Pressable key={t} onPress={() => setType(t)} accessibilityRole="button" accessibilityState={{ selected: type === t }} accessibilityLabel={`Filter ${t}`} style={{ cursor: 'pointer' } as never}>
-                <StatusChip label={t} tone={type === t ? 'info' : 'neutral'} />
-              </Pressable>
-            ))}
-          </View>
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-            <SearchField value={q} onChange={setQ} placeholder="Search 127 codes…" />
-            <ExportButton filename="cc-master-127-sample.csv" headers={['code', 'desc', 'dept', 'type', 'driver']} rows={rows.map((r) => [r.code, r.desc, r.dept, r.type, r.driver])} />
-            <Button label="New cost centre" size="sm" icon="plus" onPress={() => setShowNew(true)} />
-            <Button label="Import" size="sm" variant="secondary" icon="upload" onPress={() => router.push('/(app)/imports' as never)} />
-          </View>
-          <DataTable
-            columns={[
-              { key: 'code', header: 'Code', render: (r) => <Text>{r.code}</Text> },
-              { key: 'desc', header: 'Description', width: 220, render: (r) => <Text>{r.desc}</Text> },
-              { key: 'dept', header: 'Dept / Flow', render: (r) => <Text>{r.dept}</Text> },
-              { key: 'type', header: 'Type', render: (r) => <StatusChip label={r.type} tone={TONE[r.type]} /> },
-              { key: 'driver', header: 'Driver', render: (r) => <Text>{r.driver}</Text> },
-              { key: 'open', header: '', render: (r) => <Pressable onPress={() => setDetail(r)}><Text style={{ color: palette.tint, fontWeight: '700' }}>Open</Text></Pressable> },
-            ]}
-            rows={rows}
-          />
-          <View style={{ marginTop: 12 }}>
-            <Callout tone="neutral" compact>
-              §4.5 initial treatment by department: {CC_DEPT_SUMMARY.slice(0, 7).map((d) => `${d[0]} ${d[1]}`).join(' · ')} — full table in export. Reporting codes never enter product cost without policy approval.
-            </Callout>
-          </View>
+    <Screen eyebrow="Step 1 · Masters" title="Cost Centres (Annexure H)" sub="The 127-line cost centre listing of the manual, joined to the Flow classification of the input template (119 centres). Production centres carry rate cards; service centres are allocated.">
+      <Row>
+        <Stat label="Annexure H lines" value={String(CC_MASTER.length)} sub="Manual master" />
+        <Stat label="In input template" value={String(TPL.length)} sub="Flow, profit centre, owner" />
+        <Stat label="Flow not classified" value={String(unclassified)} sub="Management to confirm (template note)" tone={unclassified ? 'warn' : 'ok'} />
+        <Stat label="With rate card" value={String(Object.keys(cards).filter((c) => /^82041/.test(c)).length)} sub="Direct centres used by routings" />
+      </Row>
+      <Section title="Master" right={<ExportButton filename="cost-centres.csv" headers={['Cost centre', 'Description', 'Department', 'Class', 'Flow']} rows={filtered.map((r) => [r.code, r.desc, r.dept, r.type, r.flow])} />}>
+        <View style={{ borderWidth: 1, borderColor: palette.borderStrong, borderRadius: radius.input, paddingHorizontal: 12, minHeight: 42, justifyContent: 'center' }}>
+          <TextInput value={q} onChangeText={setQ} placeholder="Search code, description or department" placeholderTextColor={palette.text3 as never} style={{ fontSize: 14, color: palette.text, fontFamily: fontStack, outlineStyle: 'none' } as never} accessibilityLabel="Search cost centres" />
         </View>
-      )}
-      <DetailDrawer visible={detail !== null} title={detail?.code ?? ''} onClose={() => setDetail(null)}>
-        <KeyVal k="Description" v={detail?.desc ?? ''} />
-        <KeyVal k="Department / Flow" v={detail?.dept ?? ''} />
-        <KeyVal k="Type (§4)" v={detail?.type ?? ''} />
-        <KeyVal k="Primary driver" v={detail?.driver ?? ''} />
-        <KeyVal k="UOM" v={detail?.uom ?? ''} />
-        <KeyVal k="Approval chain (§4.5)" v="Code → Desc → Flow → Type → Owner → Driver → UOM → Capacity → WO applicability → PC → GL → Rate method → Effective date → ERP status" />
-        <KeyVal k="Activation (§4.6)" v="Owner + purpose + driver + capacity + fixed/variable treatment approved before standard costing" />
-      </DetailDrawer>
-      <DetailDrawer visible={showNew} title="New cost centre (§4.6)" onClose={() => setShowNew(false)}>
-        <FormField label="Code (8204…)" value={form.code} onChange={(v) => setForm({ ...form, code: v })} error={err} placeholder="8204103xx" />
-        <FormField label="Description" value={form.description} onChange={(v) => setForm({ ...form, description: v })} placeholder="e.g. Open Annealing" />
-        <FormField label="Owner" value={form.owner} onChange={(v) => setForm({ ...form, owner: v })} placeholder="Cost owner" />
-        <PrimaryButton label="Create draft (mock)" onPress={create} />
-      </DetailDrawer>
-    </AppShell>
+        <Chips<string> label="Flow" value={flow} onChange={setFlow} options={[{ id: 'all', label: 'All' }, ...flows.map((f) => ({ id: f, label: f }))]} />
+        <Chips<string> label="Class" value={typ} onChange={setTyp} options={[{ id: 'all', label: 'All' }, ...['production', 'service', 'project', 'reporting'].map((f) => ({ id: f, label: f }))]} />
+        <Text style={{ ...type.caption1, color: palette.text3 }}>{filtered.length} of {rows.length} shown</Text>
+        <Grid cols={cols} rows={filtered} />
+      </Section>
+      <Section title="Open master-data exceptions" sub="Manual §4.5 and §25 priority 1">
+        {CC_EXCEPTIONS.map((e) => <Note key={e.code} tone="warn" title={e.code}>{e.issue}</Note>)}
+      </Section>
+      <Section title="Department summary (§4.5)">
+        <Grid cols={[
+          { key: 'd', header: 'Department', width: 200, render: (r: [string, number, string]) => r[0] },
+          { key: 'n', header: 'Codes', width: 80, align: 'right', render: (r: [string, number, string]) => String(r[1]) },
+          { key: 't', header: 'Treatment', width: 260, render: (r: [string, number, string]) => r[2] },
+        ]} rows={CC_DEPT_SUMMARY} />
+      </Section>
+    </Screen>
   );
 }

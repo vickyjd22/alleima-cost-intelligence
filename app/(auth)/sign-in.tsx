@@ -6,27 +6,15 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../src/firebase/config';
 import { SignInForm } from '../../src/components/SignInForm';
 import { useSession } from '../../src/store/session';
-import type { Role } from '../../src/lib/permissions';
+import { PERSONAS } from '../../src/domain/personas';
+import { Tabs } from '../../src/components/ui';
 import { Icon, type IconName } from '../../src/components/Icon';
 import { BrandMark, Callout } from '../../src/components/ui';
 import { fontStack, palette, radius, type } from '../../src/theme/tokens';
 
-/**
- * DEMO accounts for testing without Firebase keys (local mock only).
- * Production uses Firebase Auth + custom claims; remove demo bypass before release.
- */
-const DEMO_PASSWORD = 'Demo1234!';
-const DEMO_ACCOUNTS: { email: string; roles: Role[]; label: string; blurb: string; icon: IconName }[] = [
-  { email: 'demo@alleima.example', roles: ['management'], label: 'Management', blurb: 'All steps, read view', icon: 'briefcase' },
-  { email: 'costing@alleima.example', roles: ['costing'], label: 'Costing Manager', blurb: 'All steps, runs costing', icon: 'calculator' },
-  { email: 'finance@alleima.example', roles: ['finance'], label: 'Finance', blurb: 'Costing, profit & close', icon: 'landmark' },
-  { email: 'production@alleima.example', roles: ['productionMgr'], label: 'Production Manager', blurb: 'Orders, BOM, production', icon: 'factory' },
-  { email: 'operator@alleima.example', roles: ['operator'], label: 'Shop-floor Operator', blurb: 'Traveller & entry only', icon: 'hardHat' },
-];
-
 const VALUE_PROPS: { icon: IconName; title: string; text: string }[] = [
   { icon: 'shieldCheck', title: 'Source-to-ledger traceability', text: 'Every cost line links back to its work order and dispatch record.' },
-  { icon: 'barChart', title: 'Variance that explains itself', text: 'Price, usage, yield and conversion movements in plain language.' },
+  { icon: 'barChart', title: 'Standard cost from the manual', text: 'Material and conversion cost by operation, with the working behind every number.' },
   { icon: 'users', title: 'Role-based control', text: 'Operators confirm, costing reviews, finance reconciles — all audited.' },
 ];
 
@@ -38,8 +26,11 @@ export default function SignIn() {
   const [serverError, setServerError] = useState<string | null>(null);
   const split = width >= 980;
 
-  function demoLogin(email: string, roles: Role[]): void {
-    setSession({ uid: `demo-${email}`, email, roles, plantIds: ['mehsana'], plantId: 'mehsana' });
+  const [tab, setTab] = useState<'Demo roles' | 'Real login'>('Demo roles');
+  const { actAs } = useSession();
+
+  function enterAs(personaId: string): void {
+    actAs(personaId);
     router.replace('/(app)/step1-dashboard' as never);
   }
 
@@ -47,15 +38,10 @@ export default function SignIn() {
     setLoading(true);
     setServerError(null);
     try {
-      const demo = DEMO_ACCOUNTS.find((d) => d.email === email.trim().toLowerCase());
-      if (demo && password === DEMO_PASSWORD) {
-        demoLogin(demo.email, demo.roles);
-        return;
-      }
       await signInWithEmailAndPassword(auth, email, password);
-      // Router redirect to /(app)/overview happens after auth-state listener.
+      setSession({ personaId: null });
     } catch {
-      setServerError('Sign-in failed. Use a demo account below, or contact your administrator.');
+      setServerError('Sign-in failed. Use a demo role on the other tab, or contact your administrator.');
     } finally {
       setLoading(false);
     }
@@ -94,7 +80,7 @@ export default function SignIn() {
             </View>
             <View style={styles.heroFoot}>
               <View style={styles.liveDot} />
-              <Text style={styles.heroFootT}>Illustrative SAMPLE environment · no production data</Text>
+              <Text style={styles.heroFootT}>Demo environment · real formulas, labelled sample data</Text>
             </View>
           </LinearGradient>
         ) : null}
@@ -110,43 +96,49 @@ export default function SignIn() {
             </View>
           ) : null}
 
-          <SignInForm onSubmit={onSubmit} loading={loading} />
-          {serverError ? (
-            <View style={{ width: '100%', maxWidth: 420, marginTop: 12 }}>
-              <Callout tone="error" title="Could not sign in">{serverError}</Callout>
-            </View>
-          ) : null}
-
-          <View style={styles.demo}>
-            <View style={styles.demoHead}>
-              <View style={styles.demoIcon}>
-                <Icon name="userCheck" size={15} color={palette.tint} strokeWidth={1.9} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.demoH}>Explore a role</Text>
-                <Text style={styles.demoS}>One click, no password · demo accounts use {DEMO_PASSWORD}</Text>
-              </View>
-            </View>
-            <View style={styles.demoGrid}>
-              {DEMO_ACCOUNTS.map((d) => (
-                <Pressable
-                  key={d.email}
-                  style={({ pressed }) => [styles.demoBtn, pressed && { borderColor: palette.tint, backgroundColor: palette.tintSoft }]}
-                  onPress={() => demoLogin(d.email, d.roles)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Sign in as ${d.label}`}
-                >
-                  <View style={styles.demoBtnIcon}>
-                    <Icon name={d.icon} size={16} color={palette.tint} strokeWidth={1.9} />
+          <View style={{ width: '100%', maxWidth: 520, gap: 14 }}>
+            <Tabs tabs={['Demo roles', 'Real login'] as const} value={tab} onChange={(t) => setTab(t as 'Demo roles' | 'Real login')} />
+            {tab === 'Demo roles' ? (
+              <View style={styles.demo}>
+                <View style={styles.demoHead}>
+                  <View style={styles.demoIcon}>
+                    <Icon name="userCheck" size={15} color={palette.tint} strokeWidth={1.9} />
                   </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={styles.demoLabel}>{d.label}</Text>
-                    <Text style={styles.demoBlurb} numberOfLines={1}>{d.blurb}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.demoH}>Enter as...</Text>
+                    <Text style={styles.demoS}>One click, no password. You can switch role any time from the top bar.</Text>
                   </View>
-                  <Icon name="arrowRight" size={14} color={palette.text3} />
-                </Pressable>
-              ))}
-            </View>
+                </View>
+                <View style={styles.demoGrid}>
+                  {PERSONAS.map((d) => (
+                    <Pressable
+                      key={d.id}
+                      style={({ pressed }) => [styles.demoBtn, pressed && { borderColor: palette.tint, backgroundColor: palette.tintSoft }]}
+                      onPress={() => enterAs(d.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Enter as ${d.name}`}
+                    >
+                      <View style={styles.demoBtnIcon}>
+                        <Icon name={d.icon} size={16} color={palette.tint} strokeWidth={1.9} />
+                      </View>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={styles.demoLabel}>{d.name}</Text>
+                        <Text style={styles.demoBlurb} numberOfLines={2}>{d.blurb}</Text>
+                      </View>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : (
+              <View style={{ alignItems: 'center', gap: 12 }}>
+                <SignInForm onSubmit={onSubmit} loading={loading} />
+                {serverError ? (
+                  <View style={{ width: '100%', maxWidth: 420 }}>
+                    <Callout tone="error" title="Could not sign in">{serverError}</Callout>
+                  </View>
+                ) : null}
+              </View>
+            )}
           </View>
 
           <Text style={styles.legal}>Invite-only workspace · By signing in you accept the demo terms of use.</Text>
@@ -193,13 +185,13 @@ const styles = StyleSheet.create({
   mobileT: { fontSize: 17, fontWeight: '800', color: palette.text, letterSpacing: -0.3, fontFamily: fontStack },
   mobileS: { fontSize: 9.5, fontWeight: '700', color: palette.text3, letterSpacing: 1.1, fontFamily: fontStack },
 
-  demo: { width: '100%', maxWidth: 420, marginTop: 22, borderTopWidth: 1, borderTopColor: palette.separator, paddingTop: 18 },
+  demo: { width: '100%', paddingTop: 6 },
   demoHead: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 12 },
   demoIcon: { width: 30, height: 30, borderRadius: 9, backgroundColor: palette.tintSoft, alignItems: 'center', justifyContent: 'center' },
   demoH: { ...type.footnote, fontWeight: '700', color: palette.text, fontFamily: fontStack } as never,
   demoS: { ...type.caption1, color: palette.text3, fontFamily: fontStack, marginTop: 1 } as never,
   demoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  demoBtn: { width: '48.5%', minWidth: 160, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.card, cursor: 'pointer' } as never,
+  demoBtn: { width: '48.5%', minWidth: 200, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.card, cursor: 'pointer' } as never,
   demoBtnIcon: { width: 28, height: 28, borderRadius: 8, backgroundColor: palette.bgAlt, alignItems: 'center', justifyContent: 'center' },
   demoLabel: { ...type.caption1, fontWeight: '700', color: palette.text, fontFamily: fontStack } as never,
   demoBlurb: { ...type.caption2, color: palette.text3, fontFamily: fontStack, marginTop: 1 } as never,

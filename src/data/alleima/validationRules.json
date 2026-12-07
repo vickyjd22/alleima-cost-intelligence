@@ -1,0 +1,65 @@
+[
+ {
+  "id": "V001",
+  "name": "Missing cost elements",
+  "severity": "Error",
+  "trigger": "Costing Run",
+  "rule": "Any mandatory cost component is blank or unavailable",
+  "message": "Mandatory cost element missing",
+  "module": "Costing Engine"
+ },
+ {
+  "id": "V002",
+  "name": "Negative margin",
+  "severity": "Warning",
+  "trigger": "Costing Run",
+  "rule": "Contribution or margin is below zero",
+  "message": "Negative margin requires review",
+  "module": "Profitability"
+ },
+ {
+  "id": "V003",
+  "name": "BOM inconsistency",
+  "severity": "Error",
+  "trigger": "BOM",
+  "rule": "Component/rate/UOM/effective date mismatch",
+  "message": "BOM inconsistency detected",
+  "module": "BOM"
+ },
+ {
+  "id": "V004",
+  "name": "Abnormal overhead allocation",
+  "severity": "Warning",
+  "trigger": "Allocation",
+  "rule": "Allocation amount or rate exceeds configured tolerance",
+  "message": "Abnormal overhead allocation",
+  "module": "Allocation"
+ },
+ {
+  "id": "V005",
+  "name": "Material variance alert",
+  "severity": "Warning",
+  "trigger": "Actual vs Standard",
+  "rule": "Material actual variance exceeds tolerance",
+  "message": "Material variance exceeds threshold",
+  "module": "Variance"
+ },
+ {
+  "id": "V006",
+  "name": "Previous version comparison",
+  "severity": "Info",
+  "trigger": "Standard Cost",
+  "rule": "Current standard differs materially from prior approved version",
+  "message": "Cost comparison with previous version required",
+  "module": "Standard Cost"
+ },
+ {
+  "id": "V007",
+  "name": "Allocation reconciliation",
+  "severity": "Error",
+  "trigger": "Allocation Run",
+  "rule": "Eligible pool <> allocated pool after approved rounding",
+  "message": "Allocation pool does not reconcile",
+  "module": "Allocation"
+ }
+]

@@ -13,7 +13,12 @@ import { elevation, fontStack, palette, radius, type } from '../theme/tokens';
 import { MODULE_GROUPS, modules, modulesForRoles } from '../config/modules';
 import type { Role } from '../lib/permissions';
 import { useSession } from '../store/session';
-import { demoDb } from '../mocks/demo';
+import { useScenario } from '../store/scenario';
+import { pendingFor } from '../store/selectors';
+import { personaById } from '../domain/personas';
+import { RoleSwitcher } from './v2/RoleSwitcher';
+import { WorkingHost } from './v2/working';
+import { periodLabel } from '../lib/format';
 import { BottomNav } from './BottomNav';
 import { ToastHost } from './Toast';
 import { Icon, ModuleIcon } from './Icon';
@@ -21,15 +26,7 @@ import { Avatar, BrandMark } from './ui';
 import { PermissionDenied } from './PermissionDenied';
 
 /** Routes that are always reachable regardless of role. */
-const ALWAYS_ALLOWED = ['step1-dashboard', 'overview', 'profile'];
-
-const PERIODS = ['202607', '202608', '202609', '202610'];
-const PERIOD_LABEL: Record<string, string> = {
-  '202607': 'Jul 2026',
-  '202608': 'Aug 2026',
-  '202609': 'Sep 2026',
-  '202610': 'Oct 2026',
-};
+const ALWAYS_ALLOWED = ['step1-dashboard', 'profile', 'approvals', 'demo-guide'];
 
 type HoverState = { pressed: boolean; hovered?: boolean };
 
@@ -46,13 +43,14 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
   const { width } = useWindowDimensions();
   const pathname = usePathname();
   const router = useRouter();
-  const { email, plantId, period, setSession, signOut } = useSession();
+  const { email, plantId, period, uid, personaId, signOut } = useSession();
   const [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState('');
   const [searchFocus, setSearchFocus] = useState(false);
   const wide = width >= 1024;
   const compact = width < 760;
   const showPeriod = width >= 1240;
+  const locked = useScenario((st) => st.lockedPeriods.includes(period));
   const visible = modulesForRoles(roles);
 
   const activeModule = visible.find((m) => pathname.includes(m.id));
@@ -70,8 +68,9 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
     ? visible.filter((m) => m.title.toLowerCase().includes(q) || m.short.toLowerCase().includes(q)).slice(0, 7)
     : [];
   // Real count (no hardcoded badge): pending approvals in the session store.
-  const pending = demoDb.approvals.filter((a) => a.status === 'pending').length;
-  const name = displayName(email);
+  const pending = useScenario((st) => pendingFor(st, uid ?? '', roles).length);
+  const persona = personaById(personaId);
+  const name = persona?.name ?? displayName(email);
 
   function go(route: string): void {
     setQuery('');
@@ -138,24 +137,9 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
 
   /* ------------------------------------------------------------ Period -- */
   const PeriodControl = (
-    <View style={styles.periodTrack} accessibilityRole="tablist" accessibilityLabel="Reporting period">
-      {PERIODS.map((p) => {
-        const on = p === period;
-        return (
-          <Pressable
-            key={p}
-            onPress={() => setSession({ period: p })}
-            accessibilityRole="button"
-            accessibilityLabel={`Period ${PERIOD_LABEL[p]}`}
-            accessibilityState={{ selected: on }}
-            style={[styles.periodOpt, on && styles.periodOptOn]}
-          >
-            <Text style={[styles.periodOptT, { color: on ? palette.tintPressed : palette.text2 }]}>
-              {(PERIOD_LABEL[p] ?? p).split(' ')[0]}
-            </Text>
-          </Pressable>
-        );
-      })}
+    <View style={styles.plantPill} accessibilityLabel={`Period ${periodLabel(period)} ${locked ? 'locked' : 'open'}`}>
+      <Icon name={locked ? 'lock' : 'calendarDays'} size={14} color={locked ? palette.error : palette.text2} />
+      <Text style={styles.plantPillT}>{periodLabel(period)} · {locked ? 'locked' : 'open'}</Text>
     </View>
   );
 
@@ -254,7 +238,7 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
 
             <View style={styles.sidebarFooter}>
               <FooterLink icon="settings" label="Settings" onPress={() => router.push('/(app)/profile' as never)} />
-              <FooterLink icon="help" label="Help" onPress={() => router.push('/(app)/review' as never)} />
+              <FooterLink icon="help" label="Demo guide" onPress={() => router.push('/(app)/demo-guide' as never)} />
               <FooterLink icon="logOut" label="Logout" onPress={logout} danger />
             </View>
           </View>
@@ -270,6 +254,7 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
             {SearchBox}
             <View style={styles.headerActions}>
               {showPeriod ? PeriodControl : null}
+              {persona ? <RoleSwitcher compact={compact} /> : null}
               {!compact ? (
                 <View style={styles.plantPill}>
                   <Icon name="mapPin" size={14} color={palette.text2} />
@@ -307,7 +292,7 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
                 {!compact ? (
                   <View style={{ minWidth: 0, maxWidth: 170 }}>
                     <Text style={styles.userName} numberOfLines={1}>{name}</Text>
-                    <Text style={styles.userEmail} numberOfLines={1}>{email ?? 'demo@alleima.example'}</Text>
+                    <Text style={styles.userEmail} numberOfLines={1}>{persona?.title ?? email ?? 'demo@alleima.example'}</Text>
                   </View>
                 ) : null}
               </Pressable>
@@ -328,6 +313,7 @@ export function AppShell({ roles, children }: { roles: Role[]; children: React.R
       </View>
       <BottomNav roles={roles} />
       <ToastHost />
+      <WorkingHost />
     </View>
   );
 }

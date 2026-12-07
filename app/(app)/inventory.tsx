@@ -1,130 +1,72 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { AppShell } from '../../src/components/AppShell';
-import { PageHeader } from '../../src/components/PageHeader';
-import { DataTable } from '../../src/components/DataTable';
-import { StatusChip } from '../../src/components/StatusChip';
-import { DetailDrawer, KeyVal } from '../../src/components/DetailDrawer';
-import { TraceabilityTimeline } from '../../src/components/CostingPanels';
-import { Skeleton, useMockLoading } from '../../src/components/Skeleton';
-import { useToast } from '../../src/components/Toast';
-import { Button, Callout, Tabs } from '../../src/components/ui';
-import { useSession } from '../../src/store/session';
-import { buildIdempotencyKey, validateLedgerIntent } from '../../src/lib/ledger';
-import { audit } from '../../src/lib/audit';
-import { demoDb, type Heat } from '../../src/mocks/demo';
-import { fontStack, palette, type } from '../../src/theme/tokens';
-
-const TABS = ['Stock', 'Movements', 'Adjustments', 'Physical', 'Traceability'] as const;
-
-const MOVEMENTS = [
-  { id: 'TXN-881', type: 'issue', heat: 'H-771', kg: 250, ref: 'WO-881', key: 'issue|H-771|WO-881' },
-  { id: 'TXN-882', type: 'wip', heat: 'H-771', kg: 942, ref: 'T-501', key: 'T-501|HF-3' },
-  { id: 'TXN-883', type: 'reversal', heat: 'H-772', kg: 50, ref: 'reversal of TXN-870', key: 'reversal|TXN-870' },
-];
+import { Text } from 'react-native';
+import { Button } from '../../src/components/ui';
+import { Chips, Col, Grid, NumInput, Note, Row, Screen, Section, Stat, T, useAct } from '../../src/components/v2/kit';
+import { useScenario } from '../../src/store/scenario';
+import { useActor } from '../../src/store/actor';
+import { heatBalanceOf, rmTie } from '../../src/store/selectors';
+import { effectiveRun } from '../../src/store/helpers';
+import { n0, n2, signed, dateTime } from '../../src/lib/format';
+import type { Heat } from '../../src/domain/model';
+import type { Movement } from '../../src/domain/types';
+import { palette, type } from '../../src/theme/tokens';
 
 export default function Inventory() {
-  const { roles, email } = useSession();
-  const toast = useToast();
-  const loading = useMockLoading();
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Stock');
-  const [heat, setHeat] = useState<Heat | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const s = useScenario();
+  const actor = useActor();
+  const act = useAct();
+  const [heat, setHeat] = useState(s.heats[0]?.id ?? '');
+  const [kg, setKg] = useState(1000);
+  const [wo, setWo] = useState(s.workOrders.find((w) => w.status === 'Released')?.id ?? '');
+  const tie = rmTie(s);
+  const stdRate = (h: Heat): number => {
+    const p = s.masters.routings.find((r) => r.materials.some((m) => m.itemCode === h.itemCode));
+    const run = p ? effectiveRun(s.runs, p.productId) : undefined;
+    const ing = run?.result.material.lines.find((l) => l.line.kind === 'ingoing')?.line;
+    return ing ? ing.varPerKg + ing.fixedPerKg : 0;
+  };
 
-  function postIssue(): void {
-    const errs = validateLedgerIntent({
-      idempotencyKey: buildIdempotencyKey(['issue', 'H-771', 'WO-881', Date.now()]),
-      type: 'issue',
-      plantId: 'mehsana',
-      heatId: 'H-771',
-      qty: 2,
-      kg: 250,
-      locationFrom: 'RM-YARD-A',
-      ref: 'WO-881',
-    });
-    if (errs.length > 0) {
-      setMsg(errs.join('; '));
-      return;
-    }
-    audit(email ?? 'demo', 'ledger.issue', 'H-771 → WO-881 250kg (mock)');
-    toast.show('Issue posted transactionally with idempotency key (mock).');
-    setMsg('Issue intent valid — Functions will post transactionally with idempotency (mock).');
-  }
-
-  function attemptOverIssue(): void {
-    toast.show('Blocked: negative heat balance — needs approved exception (mock guard).');
-    setMsg('Blocked: H-772 has 3,100 kg; issuing 9,999 kg requires an approved exception. Original untouched.');
-  }
+  const cols: Col<Heat>[] = [
+    { key: 'id', header: 'Heat / bar lot', width: 110, render: (h) => <T bold>{h.id}</T> },
+    { key: 'i', header: 'Item', width: 180, render: (h) => h.itemCode },
+    { key: 'd', header: 'Description', width: 250, render: (h) => h.description },
+    { key: 'r', header: 'Received kg', width: 100, align: 'right', render: (h) => n0(h.receivedKg) },
+    { key: 'b', header: 'Balance kg', width: 100, align: 'right', render: (h) => <T bold color={heatBalanceOf(s, h.id) < 0 ? palette.error : undefined}>{n0(heatBalanceOf(s, h.id))}</T> },
+    { key: 'lr', header: 'Landed rate /kg', width: 110, align: 'right', render: (h) => n2(h.landedRate) },
+    { key: 'sr', header: 'Std rate /kg', width: 100, align: 'right', render: (h) => n2(stdRate(h)) },
+    { key: 'pv', header: 'Price var /kg', width: 100, align: 'right', render: (h) => (h.landedRate > 0 ? <T color={stdRate(h) - h.landedRate >= 0 ? palette.success : palette.error}>{signed(stdRate(h) - h.landedRate)}</T> : '-') },
+  ];
+  const mcols: Col<Movement>[] = [
+    { key: 'id', header: 'Movement', width: 270, render: (m) => m.id },
+    { key: 't', header: 'Type', width: 80, render: (m) => m.type },
+    { key: 'q', header: 'kg', width: 90, align: 'right', render: (m) => n0(m.qty) },
+    { key: 'r', header: 'Heat', width: 90, render: (m) => m.ref },
+    { key: 'a', header: 'When', width: 150, render: (m) => dateTime(m.createdAt) },
+    { key: 's', header: 'Status', width: 80, render: (m) => m.status },
+  ];
 
   return (
-    <AppShell roles={roles}>
-      <PageHeader title="Inventory & Traceability" sub="Immutable ledger · idempotent · reversals only, never overwrite" />
-      {loading ? (
-        <Skeleton />
-      ) : (
-        <View>
-          <Tabs tabs={TABS} value={tab} onChange={(t) => setTab(t as (typeof TABS)[number])} style={{ marginBottom: 14 }} />
-          {tab === 'Stock' ? (
-            <DataTable
-              columns={[
-                { key: 'id', header: 'Heat', render: (r) => <Text>{r.id}</Text> },
-                { key: 'm', header: 'Material', width: 200, render: (r) => <Text>{r.material}</Text> },
-                { key: 'kg', header: 'Kg', render: (r) => <Text>{String(r.kg)}</Text> },
-                { key: 'loc', header: 'Location', render: (r) => <Text>{r.loc}</Text> },
-                { key: 's', header: 'State', render: () => <StatusChip label="available" tone="ok" /> },
-                { key: 'o', header: '', render: (r) => <Pressable onPress={() => setHeat(r)}><Text style={styles.link}>Trace</Text></Pressable> },
-              ]}
-              rows={demoDb.heats}
-            />
-          ) : null}
-          {tab === 'Movements' ? (
-            <DataTable
-              columns={[
-                { key: 'id', header: 'Txn', render: (r) => <Text>{r.id}</Text> },
-                { key: 't', header: 'Type', render: (r) => <StatusChip label={r.type} tone={r.type === 'reversal' ? 'warn' : 'info'} /> },
-                { key: 'h', header: 'Heat', render: (r) => <Text>{r.heat}</Text> },
-                { key: 'kg', header: 'Kg', render: (r) => <Text>{String(r.kg)}</Text> },
-                { key: 'k', header: 'Idempotency key', width: 200, render: (r) => <Text>{r.key}…</Text> },
-              ]}
-              rows={MOVEMENTS}
-            />
-          ) : null}
-          {tab === 'Adjustments' ? (
-            <Text style={styles.note}>Adjustments require a reason and route to Approvals (maker-checker). No silent overwrites — see Movements for reversals.</Text>
-          ) : null}
-          {tab === 'Physical' ? (
-            <DataTable
-              columns={[
-                { key: 'id', header: 'Heat', render: (r) => <Text>{r.id}</Text> },
-                { key: 'b', header: 'Book kg', render: (r) => <Text>{String(r.kg)}</Text> },
-                { key: 'c', header: 'Count kg', render: (r) => <Text>{String(r.kg - 12)}</Text> },
-                { key: 'v', header: 'Variance', render: () => <StatusChip label="−12 kg count" tone="warn" /> },
-              ]}
-              rows={demoDb.heats}
-            />
-          ) : null}
-          {tab === 'Traceability' ? (
-            <TraceabilityTimeline steps={['H-771 receipt GRN-441 (5,200 kg)', 'Issue 250 kg → WO-881', 'T-501 HF-3 → CF-2 (942 kg good)', 'WIP → FG → Dispatch SO-1042']} />
-          ) : null}
-          <View style={[styles.row, { marginTop: 16 }]}>
-            <Button label="Post sample issue" icon="plus" onPress={postIssue} />
-            <Button label="Attempt over-issue" icon="shieldAlert" variant="secondary" onPress={attemptOverIssue} />
-          </View>
-          {msg ? <View style={{ marginTop: 10 }}><Callout tone={msg.startsWith('Blocked') ? 'warn' : 'ok'} compact>{msg}</Callout></View> : null}
-        </View>
-      )}
-      <DetailDrawer visible={heat !== null} title={heat ? `Heat ${heat.id}` : ''} onClose={() => setHeat(null)}>
-        <KeyVal k="Material" v={heat?.material ?? ''} />
-        <KeyVal k="Balance" v={`${heat?.kg ?? 0} kg`} />
-        <KeyVal k="Location" v={heat?.loc ?? ''} />
-        <KeyVal k="Genealogy" v="GRN-441 → WO-881 → T-501 → FG-2091 → SO-1042 (SAMPLE)" />
-      </DetailDrawer>
-    </AppShell>
+    <Screen eyebrow="Step 3 · Production" title="RM Heat / Bar Stock" sub="Heat-wise balances with receipt and issue (manual §6.2). The landed rate of each heat drives the material price variance. Negative balances are blocked (rule INV-02).">
+      <Row>
+        <Stat label="Heats" value={String(s.heats.length)} />
+        <Stat label="Issued to work orders" value={`${n0(tie.issuedWo)} kg`} sub={`Ledger shows ${n0(tie.issuedLedger)} kg`} tone={tie.ok ? 'ok' : 'error'} />
+        <Stat label="Control" value={tie.ok ? 'Reconciled' : 'Difference'} sub="Opening + receipts - issues = closing" tone={tie.ok ? 'ok' : 'error'} />
+      </Row>
+      <Section title="Heat balances"><Grid cols={cols} rows={s.heats} /></Section>
+      <Section title="Receive or issue" sub="Stores Executive only. Try to issue more than the balance to see INV-02.">
+        <Chips<string> label="Heat" value={heat} onChange={setHeat} options={s.heats.map((h) => ({ id: h.id, label: `${h.id} · ${n0(heatBalanceOf(s, h.id))} kg` }))} />
+        <Row>
+          <NumInput label="Quantity" value={kg} onChange={setKg} unit="kg" />
+        </Row>
+        <Chips<string> label="Work order for an issue" value={wo} onChange={setWo} options={s.workOrders.filter((w) => w.status === 'Released' || w.status === 'InProgress').map((w) => ({ id: w.id, label: `${w.id} (${w.heatId})` }))} />
+        <Row>
+          <Button label="Receive into stores" icon="download" onPress={() => act(s.receiveMaterial(actor, heat, kg), `${kg} kg received`)} />
+          <Button label="Issue to work order" icon="arrowRight" variant="secondary" onPress={() => act(s.issueMaterial(actor, wo, kg), `${kg} kg issued`)} />
+        </Row>
+        <Text style={{ ...type.caption1, color: palette.text3 }}>The issue goes from the heat assigned to the work order. Idempotency keys stop duplicate postings (INV-01).</Text>
+      </Section>
+      <Section title="Ledger"><Grid cols={mcols} rows={[...s.movements].reverse().slice(0, 30)} /></Section>
+      <Note tone="info" title="Source note">The client RM BAR Stock statement (30 Sep 2026) is encrypted, so heats and landed rates are labelled assumptions. Heat/bar reconciliation is a mandatory month-end control (manual §25 priority 8).</Note>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  link: { color: palette.tint, fontWeight: '700', fontFamily: fontStack },
-  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  note: { ...type.footnote, color: palette.text2, fontFamily: fontStack, lineHeight: 20 } as never,
-});

@@ -1,122 +1,103 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppShell } from '../../src/components/AppShell';
-import { PageHeader } from '../../src/components/PageHeader';
-import { DemoBanner } from '../../src/components/DemoBanner';
-import { Skeleton, useMockLoading } from '../../src/components/Skeleton';
-import { ChartCard } from '../../src/components/CostingPanels';
-import { ApprovalTimeline } from '../../src/components/Governance';
-import { StatusChip } from '../../src/components/StatusChip';
-import { useToast } from '../../src/components/Toast';
-import { Button, Callout, Card, SectionHeader } from '../../src/components/ui';
-import { useSession } from '../../src/store/session';
-import { ALLOCATION_POOLS, ALLOC_TARGETS, lakh } from '../../src/mocks/costingDemo';
-import { fontStack, palette, radius, type } from '../../src/theme/tokens';
+import { Text } from 'react-native';
+import { Button } from '../../src/components/ui';
+import { Chips, Grid, NumInput, Note, Row, Screen, Section, Stat, T, TextBox, useAct } from '../../src/components/v2/kit';
+import { useScenario } from '../../src/store/scenario';
+import { useActor } from '../../src/store/actor';
+import { allocationView } from '../../src/store/selectors';
+import { DRIVER_MATRIX, OVERHEAD_MATRIX } from '../../src/mocks/manual';
+import glKeys from '../../src/data/alleima/glAllocationKeys.json';
+import { n0, n2, signed } from '../../src/lib/format';
+import { palette, type } from '../../src/theme/tokens';
+
+interface Gl { account: string; name: string; classification: string; proposedKey: string }
 
 export default function Allocation() {
-  const { roles, email } = useSession();
-  const toast = useToast();
-  const loading = useMockLoading();
+  const s = useScenario();
+  const actor = useActor();
+  const act = useAct();
+  const v = allocationView(s);
+  const [poolId, setPoolId] = useState(s.pools[0]?.id ?? '');
+  const pool = s.pools.find((p) => p.id === poolId);
+  const res = v.results.find((r) => r.poolId === poolId);
+  const [ccSel, setCcSel] = useState('');
+  const [amount, setAmount] = useState(0);
+  const [reason, setReason] = useState('');
 
-  const [drivers, setDrivers] = useState<Record<string, string>>(
-    Object.fromEntries(ALLOCATION_POOLS.map((p) => [p.cc, p.driver])),
-  );
-  // Deterministic "re-split" when a non-primary driver is chosen (SAMPLE heuristic).
-  const result = useMemo(() => {
-    return ALLOCATION_POOLS.map((p) => {
-      const changed = drivers[p.cc] !== p.driver;
-      const split = changed
-        ? [p.split[1], p.split[2] + 5, Math.max(0, 100 - p.split[1] - (p.split[2] + 5))] as [number, number, number]
-        : p.split;
-      return { ...p, split, changed };
-    });
-  }, [drivers]);
-
-  const before = ALLOC_TARGETS.map((_, ti) => ALLOCATION_POOLS.reduce((a, p) => a + p.pool * ((p.split[ti] ?? 0) / 100), 0));
-  const after = ALLOC_TARGETS.map((_, ti) => result.reduce((a, p) => a + p.pool * ((p.split[ti] ?? 0) / 100), 0));
-
-  const gateOk = true; // collected = allocated in this sample set
+  const keys = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const g of glKeys as Gl[]) m.set(g.proposedKey || '(blank: management to confirm)', (m.get(g.proposedKey || '(blank: management to confirm)') ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, []);
+  const blanks = (glKeys as Gl[]).filter((g) => !g.proposedKey).length;
 
   return (
-    <AppShell roles={roles}>
-      <PageHeader eyebrow="Costing" title="Cost Allocation Engine" sub="Change a service-centre driver, recalculate and see the cost impact (§15). SAMPLE data." />
-      <DemoBanner />
-      {loading ? (
-        <Skeleton lines={6} />
-      ) : (
-        <View style={{ gap: 16 }}>
-          <Card style={{ gap: 10 }}>
-            <SectionHeader title="Allocation drivers" description="Tap a driver to change the basis, then recalculate." />
-            {result.map((p) => (
-              <View key={p.cc} style={styles.poolRow}>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.service}>{p.service}</Text>
-                  <Text style={styles.sub}>CC {p.cc} · pool {lakh(p.pool)}</Text>
-                </View>
-                <View style={styles.driverGroup}>
-                  {p.drivers.map((d) => {
-                    const on = drivers[p.cc] === d;
-                    return (
-                      <Pressable
-                        key={d}
-                        onPress={() => setDrivers((s) => ({ ...s, [p.cc]: d }))}
-                        style={[styles.driver, on && styles.driverOn]}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: on }}
-                        accessibilityLabel={`${p.service} driver ${d}`}
-                      >
-                        <Text style={[styles.driverT, on && { color: '#fff' }]}>{d}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-            ))}
-            <View style={styles.gateRow}>
-              <Button label="Recalculate" icon="refresh" onPress={() => toast.show('Allocation recalculated (SAMPLE).')} />
-              <StatusChip label={gateOk ? 'Gate §15.3: pool = allocated (₹0)' : 'Gate FAIL'} tone={gateOk ? 'ok' : 'error'} />
-            </View>
-          </Card>
+    <Screen eyebrow="Step 4 · Actual Cost & Variance" title="Service Cost Allocation" sub="Service cost centres are allocated to receiving production centres on a causal driver (manual §15.2, §16.4, Annexure J), not on a blanket machine-hour basis. The total allocated must equal the eligible pool before the month can close.">
+      <Row>
+        <Stat label="Eligible pools" value={n0(v.gate.eligible)} sub={`${s.pools.length} service cost centres`} />
+        <Stat label="Allocated" value={n0(v.gate.allocated)} />
+        <Stat label="Difference" value={n2(v.gate.difference)} tone={v.gate.balanced ? 'ok' : 'error'} sub={v.gate.balanced ? 'Pool = allocated (validation V007)' : 'Investigate before close'} />
+        <Stat label="Status" value={v.posted ? 'Posted' : 'Not posted'} tone={v.posted ? 'ok' : 'warn'} sub="September 2026" />
+      </Row>
+      <Section title="Pools and drivers" sub="Tap a pool to see its allocation.">
+        <Chips<string> value={poolId} onChange={setPoolId} options={s.pools.map((p) => ({ id: p.id, label: p.name }))} />
+        {pool && res ? (
+          <>
+            <Text style={{ ...type.footnote, color: palette.text }}>{pool.name} · cost centre {pool.costCentre} · amount {n0(pool.amount)} · driver: {pool.driver}</Text>
+            <Grid cols={[
+              { key: 'cc', header: 'Receiving cost centre', width: 150, render: (r: (typeof res.rows)[number]) => <T bold>{r.costCentre}</T> },
+              { key: 'n', header: 'Process', width: 220, render: (r) => s.masters.cards[r.costCentre]?.name ?? '' },
+              { key: 'q', header: pool.driver, width: 160, align: 'right', render: (r) => n2(r.quantity) },
+              { key: 'sh', header: 'Share %', width: 90, align: 'right', render: (r) => n2(r.sharePct) },
+              { key: 'a', header: 'Allocated', width: 110, align: 'right', render: (r) => <T bold>{n2(r.amount)}</T> },
+              { key: 'o', header: 'Manual', width: 90, render: (r) => (s.allocationOverrides[`${pool.id}:${r.costCentre}`] !== undefined ? 'Override' : '') },
+            ]} rows={res.rows} onPress={(r) => { setCcSel(r.costCentre); setAmount(r.amount); }} />
+            <Row>
+              <Stat label="Pool" value={n2(pool.amount)} />
+              <Stat label="Allocated" value={n2(res.allocated)} />
+              <Stat label="Difference" value={n2(res.difference)} tone={res.balanced ? 'ok' : 'error'} />
+            </Row>
+          </>
+        ) : null}
+      </Section>
 
-          <ChartCard
-            title="Allocation impact by production flow"
-            hint="Before vs after (share of total allocated service cost)"
-            bars={ALLOC_TARGETS.map((t, i) => {
-              const max = Math.max(...after, ...before, 1);
-              return { label: `${t} · ${lakh(after[i] ?? 0)} (was ${lakh(before[i] ?? 0)})`, pct: Math.round(((after[i] ?? 0) / max) * 100) };
-            })}
-          />
+      <Section title="Post allocation" sub="Costing or Finance. Blocked while any pool does not reconcile, and in a locked period.">
+        {!v.gate.balanced ? <Note tone="error" title="Pool vs allocated does not reconcile">A manual override changed an amount. Correct or reject the override before posting.</Note> : null}
+        <Row>
+          <Button label={v.posted ? 'Posted' : 'Post allocation'} icon="check" disabled={v.posted} onPress={() => { if (!v.gate.balanced) { act({ ok: false, errors: ['Pool vs allocated does not reconcile (V007). Fix before posting.'] }); return; } act(s.postAllocation(actor, '202609'), 'Allocation posted'); }} />
+        </Row>
+      </Section>
 
-          <Callout tone="info" title="How allocation works">
-            Each service pool is split to production flows by its driver. Changing the driver re-splits the pool; the §15.3 gate guarantees everything collected is allocated (nothing lost or double-counted).
-          </Callout>
+      <Section title="Manual allocation entry (maker-checker)" sub="Costing prepares, Finance reviews (manual §22.2). An override is applied only after approval. Choose a row above first.">
+        <Row>
+          <Stat label="Pool / cost centre" value={ccSel ? `${poolId} / ${ccSel}` : 'Tap a row'} />
+          <NumInput label="Amount to allocate" value={amount} onChange={setAmount} />
+        </Row>
+        <TextBox label="Reason (preparer, reviewer, date, reason, source: §21.2)" value={reason} onChange={setReason} multiline />
+        <Row><Button label="Raise manual allocation" variant="secondary" onPress={() => { if (!ccSel) { act({ ok: false, errors: ['Tap a receiving cost centre row first.'] }); return; } if (act(s.raiseAllocationOverride(actor, poolId, ccSel, amount, reason), 'Raised (Draft)')) setReason(''); }} /></Row>
+        <Note tone="info">An override that is not offset elsewhere makes the pool unbalanced and the gate above turns red. That is the control working: a non-zero difference must be investigated before close.</Note>
+      </Section>
 
-          <Card style={{ gap: 10 }}>
-            <SectionHeader title="Save rule set" description="Submits for Finance approval." />
-            <ApprovalTimeline
-              steps={[
-                { label: 'Prepared by Costing', by: email ?? 'costing', state: 'done' },
-                { label: 'Reviewed by Finance', by: 'finance', state: 'now' },
-                { label: 'Approved + effective', by: 'finance', state: 'todo' },
-              ]}
-            />
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-              <Button label="Save rule set" icon="download" onPress={() => toast.show('Allocation rule set saved (SAMPLE).')} />
-            </View>
-          </Card>
-        </View>
-      )}
-    </AppShell>
+      <Section title="Driver matrix (manual §15.2)">
+        <Grid cols={[
+          { key: 'p', header: 'Cost pool', width: 200, render: (r: [string, string, string]) => r[0] },
+          { key: 'a', header: 'Primary driver', width: 280, render: (r) => r[1] },
+          { key: 'b', header: 'Fallback driver', width: 260, render: (r) => r[2] },
+        ]} rows={DRIVER_MATRIX} />
+      </Section>
+      <Section title="Overhead allocation matrix (§16.4)">
+        <Grid cols={[
+          { key: 'p', header: 'Category', width: 240, render: (r: [string, string]) => r[0] },
+          { key: 'a', header: 'Preferred assignment', width: 420, render: (r) => r[1] },
+        ]} rows={OVERHEAD_MATRIX} />
+      </Section>
+      <Section title="G/L allocation keys (template M12)" sub={`${(glKeys as Gl[]).length} G/L lines from the Cost Allocation Key file; ${blanks} have no proposed key yet and need management confirmation.`}>
+        <Grid cols={[
+          { key: 'k', header: 'Proposed allocation key', width: 520, render: (r: [string, number]) => r[0] },
+          { key: 'n', header: 'G/L lines', width: 90, align: 'right', render: (r) => String(r[1]) },
+        ]} rows={keys} />
+      </Section>
+      <Text style={{ ...type.caption1, color: palette.text3 }}>{signed(0)} Pool amounts are assumptions (CC Report is encrypted); drivers and the gate are the manual's.</Text>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  poolRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 1, borderTopColor: palette.separator, flexWrap: 'wrap' },
-  service: { ...type.footnote, fontWeight: '700', color: palette.text, fontFamily: fontStack } as never,
-  sub: { ...type.caption1, color: palette.text2, fontFamily: fontStack } as never,
-  driverGroup: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  driver: { borderWidth: 1, borderColor: palette.border, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: palette.card },
-  driverOn: { backgroundColor: palette.tint, borderColor: palette.tint },
-  driverT: { ...type.caption1, fontWeight: '600', color: palette.text2, fontFamily: fontStack } as never,
-  gateRow: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 6 },
-});

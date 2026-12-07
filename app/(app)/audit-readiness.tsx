@@ -1,116 +1,113 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppShell } from '../../src/components/AppShell';
-import { PageHeader } from '../../src/components/PageHeader';
-import { DemoBanner } from '../../src/components/DemoBanner';
-import { Skeleton, useMockLoading } from '../../src/components/Skeleton';
-import { StatusChip } from '../../src/components/StatusChip';
-import { Icon } from '../../src/components/Icon';
+import React, { useMemo, useState } from 'react';
 import { ExportButton } from '../../src/components/ExportButton';
-import { useToast } from '../../src/components/Toast';
-import { Button, Card, ProgressRing, SectionHeader } from '../../src/components/ui';
-import { useSession } from '../../src/store/session';
-import { AUDIT_METRICS, auditScore, type AuditMetric } from '../../src/mocks/costingDemo';
-import { fontStack, palette, radius, type } from '../../src/theme/tokens';
+import { StatusChip } from '../../src/components/StatusChip';
+import { Chips, Grid, Note, Row, Screen, Section, Stat, T } from '../../src/components/v2/kit';
+import { useScenario } from '../../src/store/scenario';
+import { allocationView, profitRows, varianceRows } from '../../src/store/selectors';
+import { RACI, RACI_COLUMNS, MAKER_CHECKER, CRA1 } from '../../src/domain/raci';
+import { CHAINS } from '../../src/domain/workflow';
+import { hasErrors } from '../../src/domain/standardCost/standardCost';
+import rules from '../../src/data/alleima/validationRules.json';
+import { dateTime, n2 } from '../../src/lib/format';
+import type { AuditLogEntry } from '../../src/domain/model';
 
-const DETAIL: Record<string, string[]> = {
-  bom: ['SAMPLE-UBEND-316-25 — no approved BOM', 'SAMPLE-TUBE-2205-38 — BOM draft only'],
-  routing: ['SAMPLE-UBEND-316-25 — routing missing SR Furnace CC'],
-  cc: ['820410205 — department blank (§4.5)', 'SR Furnace — cost centre unvalidated'],
-  recon: ['INV-0 (invoice blank) — SO-1043', 'Unknown PC 999 — SO-1044'],
-  alloc: ['Allocation gate imbalance ₹250 (demo)'],
-};
+type Tab = 'trail' | 'rules' | 'raci' | 'mc' | 'cra';
+interface Rule { id: string; name: string; severity: string; trigger: string; rule: string; message: string; module: string }
 
 export default function AuditReadiness() {
-  const { roles } = useSession();
-  const toast = useToast();
-  const loading = useMockLoading();
-  const [metrics, setMetrics] = useState<AuditMetric[]>(AUDIT_METRICS);
-  const [open, setOpen] = useState<string | null>(null);
+  const s = useScenario();
+  const [tab, setTab] = useState<Tab>('trail');
+  const [ent, setEnt] = useState('all');
+  const entities = useMemo(() => Array.from(new Set(s.audit.map((a) => a.entity))), [s.audit]);
+  const trail = [...s.audit].reverse().filter((a) => ent === 'all' || a.entity === ent);
 
-  const score = auditScore(metrics);
-  const band = score >= 95 ? 'ok' : score >= 85 ? 'warn' : 'error';
+  const alloc = allocationView(s);
+  const margins = profitRows(s);
+  const vars = varianceRows(s).filter((v) => v.material);
+  const runsErr = s.runs.filter((r) => r.status !== 'Superseded' && hasErrors(r.result));
+  const changed = s.runs.filter((r) => r.supersedes).filter((r) => { const p = s.runs.find((x) => x.id === r.supersedes); return p && Math.abs(r.result.total - p.result.total) / p.result.total > 0.02; });
+  const bomErr = s.masters.routings.filter((rt) => rt.ops.some((o, i) => o.kgPer100 < 100 || (i > 0 && o.kgPer100 > (rt.ops[i - 1]?.kgPer100 ?? 0))));
+  const live: Record<string, { ok: boolean; detail: string }> = {
+    V001: { ok: runsErr.length === 0, detail: runsErr.length ? `${runsErr.length} run(s) with critical errors` : 'All runs complete' },
+    V002: { ok: margins.every((m) => m.wf.contribution >= 0), detail: `${margins.filter((m) => m.wf.contribution < 0).length} invoice(s) with negative margin` },
+    V003: { ok: bomErr.length === 0, detail: bomErr.length ? `Routing check failed: ${bomErr.map((r) => r.id).join(', ')}` : 'Routings step down correctly' },
+    V004: { ok: Object.keys(s.allocationOverrides).length === 0, detail: `${Object.keys(s.allocationOverrides).length} manual override(s)` },
+    V005: { ok: vars.length === 0, detail: `${vars.length} material variance(s) above threshold` },
+    V006: { ok: changed.length === 0, detail: changed.length ? `${changed.length} run(s) differ >2% from the prior version` : 'No material change versus prior versions' },
+    V007: { ok: alloc.gate.balanced, detail: `Pool vs allocated difference ${n2(alloc.gate.difference)}` },
+  };
 
-  function resolveOne(key: string): void {
-    setMetrics((ms) => ms.map((m) => (m.key === key ? { ...m, count: Math.max(0, m.count - 1) } : m)));
-    toast.show('Exception resolved (SAMPLE) — readiness recalculated.');
-  }
+  const personName = (r: AuditLogEntry): string => `${r.actorName} (${r.role})`;
 
   return (
-    <AppShell roles={roles}>
-      <PageHeader
-        eyebrow="Reports"
-        title="Cost Audit Readiness"
-        sub="Gaps to close before cost audit, with a live readiness score. SAMPLE data."
-        right={<ExportButton filename="cra1-readiness.csv" headers={['Metric', 'Open']} rows={metrics.map((m) => [m.label, m.count])} />}
-      />
-      <DemoBanner />
-      {loading ? (
-        <Skeleton lines={6} />
-      ) : (
-        <View style={{ gap: 16 }}>
-          <Card style={styles.hero}>
-            <ProgressRing value={score} size={96} stroke={9} color={band === 'ok' ? palette.success : band === 'warn' ? palette.warning : palette.error}>
-              <Text style={styles.scoreN}>{score}%</Text>
-            </ProgressRing>
-            <View style={{ flex: 1, minWidth: 180 }}>
-              <Text style={styles.heroT}>Audit readiness</Text>
-              <Text style={styles.sub}>{metrics.reduce((a, m) => a + m.count, 0)} open items across {metrics.length} checks. Resolve items to raise the score.</Text>
-              <View style={{ marginTop: 8 }}>
-                <StatusChip label={band === 'ok' ? 'Audit ready' : band === 'warn' ? 'At risk' : 'Not ready'} tone={band} />
-              </View>
-            </View>
-          </Card>
+    <Screen eyebrow="Governance & Reports" title="Audit Trail, RACI & CRA-1" sub="Every action carries who, when, what and why (manual §21.2). Standard rate changes need an approval and an effective date; allocation and cost reports are reproducible from frozen runs.">
+      <Row>
+        <Stat label="Audit entries" value={String(s.audit.length)} sub="this demo session and seed" />
+        <Stat label="Approved changes" value={String(s.approvals.filter((a) => a.status === 'Approved').length)} sub={`${s.approvals.filter((a) => a.status === 'Rejected').length} rejected`} />
+        <Stat label="Validation rules failing" value={String(Object.values(live).filter((x) => !x.ok).length)} sub="of 7 (template M17)" tone={Object.values(live).some((x) => !x.ok) ? 'warn' : 'ok'} />
+      </Row>
+      <Chips<Tab> value={tab} onChange={setTab} options={[{ id: 'trail', label: 'Audit trail' }, { id: 'rules', label: 'Validation rules' }, { id: 'raci', label: 'RACI' }, { id: 'mc', label: 'Maker-checker' }, { id: 'cra', label: 'CRA-1 readiness' }]} />
 
-          <SectionHeader title="Readiness metrics" description="Tap a metric to see the offending records." />
-          <View style={styles.grid}>
-            {metrics.map((m) => (
-              <Pressable key={m.key} onPress={() => setOpen(open === m.key ? null : m.key)} style={styles.metric} accessibilityRole="button" accessibilityLabel={m.label}>
-                <View style={styles.metricHead}>
-                  <Text style={styles.metricN}>{m.count}</Text>
-                  <StatusChip label={m.count === 0 ? 'Clear' : 'Open'} tone={m.count === 0 ? 'ok' : 'warn'} />
-                </View>
-                <Text style={styles.metricLabel}>{m.label}</Text>
-                <View style={styles.metricFoot}>
-                  <Text style={styles.metricLink}>{open === m.key ? 'Hide' : 'View records'}</Text>
-                  <Icon name={open === m.key ? 'chevronDown' : 'chevronRight'} size={14} color={palette.tint} />
-                </View>
-              </Pressable>
-            ))}
-          </View>
+      {tab === 'trail' ? (
+        <Section title="Audit trail" right={<ExportButton filename="audit-trail.csv" headers={['At', 'Actor', 'Role', 'Action', 'Entity', 'Id', 'Detail']} rows={trail.map((a) => [a.at, a.actorName, a.role, a.action, a.entity, a.entityId, a.detail])} />}>
+          <Chips<string> value={ent} onChange={setEnt} options={[{ id: 'all', label: 'All' }, ...entities.map((e) => ({ id: e, label: e }))]} />
+          <Grid cols={[
+            { key: 'at', header: 'When', width: 150, render: (r: AuditLogEntry) => dateTime(r.at) },
+            { key: 'who', header: 'Who', width: 250, render: (r) => personName(r) },
+            { key: 'a', header: 'Action', width: 190, render: (r) => <T bold>{r.action}</T> },
+            { key: 'e', header: 'Object', width: 200, render: (r) => `${r.entity} ${r.entityId}` },
+            { key: 'd', header: 'Detail', width: 320, render: (r) => r.detail },
+          ]} rows={trail.slice(0, 120)} empty="No entries." />
+        </Section>
+      ) : null}
 
-          {open ? (
-            <Card style={{ gap: 8 }}>
-              <SectionHeader title={metrics.find((m) => m.key === open)?.label ?? ''} description="Offending records (SAMPLE)" />
-              {(DETAIL[open] ?? []).map((d, i) => (
-                <View key={i} style={styles.recRow}>
-                  <Icon name="triangleAlert" size={14} color={palette.warning} />
-                  <Text style={styles.recT}>{d}</Text>
-                </View>
-              ))}
-              <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 6 }}>
-                <Button label="Resolve one (demo)" variant="secondary" size="sm" icon="check" disabled={(metrics.find((m) => m.key === open)?.count ?? 0) === 0} onPress={() => resolveOne(open)} />
-              </View>
-            </Card>
-          ) : null}
-        </View>
-      )}
-    </AppShell>
+      {tab === 'rules' ? (
+        <Section title="Assisted cost validation (template M17)" sub="Critical errors block approval. Results are evaluated live from the current data.">
+          <Grid cols={[
+            { key: 'id', header: 'Rule', width: 60, render: (r: Rule) => <T bold>{r.id}</T> },
+            { key: 'n', header: 'Name', width: 210, render: (r) => r.name },
+            { key: 'sv', header: 'Severity', width: 90, render: (r) => <StatusChip label={r.severity} tone={r.severity === 'Error' ? 'error' : r.severity === 'Warning' ? 'warn' : 'info'} /> },
+            { key: 'l', header: 'Logic', width: 330, render: (r) => r.rule },
+            { key: 'st', header: 'Now', width: 110, render: (r) => <StatusChip label={live[r.id]?.ok ? 'Pass' : r.severity === 'Error' ? 'Fail' : 'Alert'} tone={live[r.id]?.ok ? 'ok' : r.severity === 'Error' ? 'error' : 'warn'} /> },
+            { key: 'd', header: 'Detail', width: 300, render: (r) => live[r.id]?.detail ?? '' },
+          ]} rows={rules as Rule[]} />
+        </Section>
+      ) : null}
+
+      {tab === 'raci' ? (
+        <Section title="RACI (manual §22.1)" sub="R responsible, A accountable, C consulted, I informed.">
+          <Grid cols={[
+            { key: 'a', header: 'Activity', width: 200, render: (r: (typeof RACI)[number]) => <T bold>{r.activity}</T> },
+            ...RACI_COLUMNS.map((c, i) => ({ key: c, header: c, width: 100, render: (r: (typeof RACI)[number]) => r.roles[i] ?? '' })),
+          ]} rows={RACI} />
+        </Section>
+      ) : null}
+
+      {tab === 'mc' ? (
+        <Section title="Maker-checker controls (manual §22.2) and the chains enforced here">
+          <Grid cols={[
+            { key: 'a', header: 'Change', width: 220, render: (r: [string, string]) => <T bold>{r[0]}</T> },
+            { key: 'b', header: 'Manual requirement', width: 320, render: (r) => r[1] },
+          ]} rows={MAKER_CHECKER} />
+          <Grid cols={[
+            { key: 'k', header: 'Record type', width: 220, render: (r: (typeof CHAINS)[keyof typeof CHAINS]) => <T bold>{r.label}</T> },
+            { key: 'm', header: 'Maker', width: 190, render: (r) => r.makerRoles.join(' / ') },
+            { key: 's', header: 'Review and approval steps', width: 480, render: (r) => r.steps.map((x) => x.label).join('  →  ') },
+            { key: 'r', header: 'Reference', width: 200, render: (r) => r.manualRef },
+          ]} rows={Object.values(CHAINS)} />
+        </Section>
+      ) : null}
+
+      {tab === 'cra' ? (
+        <Section title="CRA-1 readiness matrix (manual §21.1)" sub="The cost auditor must be able to trace every cost statement from source ledger to cost centre, quantity, product and sales.">
+          <Grid cols={[
+            { key: 'a', header: 'Requirement area', width: 240, render: (r: [string, string, string]) => <T bold>{r[0]}</T> },
+            { key: 'b', header: 'Primary record / report', width: 320, render: (r) => r[1] },
+            { key: 'c', header: 'Frequency', width: 130, render: (r) => r[2] },
+          ]} rows={CRA1} />
+          <Note tone="info">Manual §21.2: every manual adjustment carries preparer, reviewer, date, reason and source; allocation workbooks are version-controlled; standard rate changes need approval and an effective date.</Note>
+        </Section>
+      ) : null}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 18, padding: 20, flexWrap: 'wrap' },
-  scoreN: { fontSize: 22, fontWeight: '800', color: palette.text, fontFamily: fontStack },
-  heroT: { ...type.title3, color: palette.text, fontFamily: fontStack } as never,
-  sub: { ...type.caption1, color: palette.text2, fontFamily: fontStack } as never,
-  grid: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
-  metric: { flex: 1, minWidth: 180, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border, borderRadius: radius.card, padding: 16, gap: 6 },
-  metricHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  metricN: { fontSize: 28, fontWeight: '800', color: palette.text, fontFamily: fontStack },
-  metricLabel: { ...type.footnote, color: palette.text2, fontFamily: fontStack } as never,
-  metricFoot: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  metricLink: { ...type.caption1, fontWeight: '700', color: palette.tint, fontFamily: fontStack } as never,
-  recRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: palette.separator },
-  recT: { ...type.footnote, color: palette.text, fontFamily: fontStack, flex: 1 } as never,
-});

@@ -1,126 +1,120 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppShell } from '../../src/components/AppShell';
-import { PageHeader } from '../../src/components/PageHeader';
-import { DemoBanner } from '../../src/components/DemoBanner';
-import { Skeleton, useMockLoading } from '../../src/components/Skeleton';
-import { PeriodSelector } from '../../src/components/Filters';
-import { DataTable, type Column } from '../../src/components/DataTable';
+import { Text } from 'react-native';
+import { Button } from '../../src/components/ui';
 import { StatusChip } from '../../src/components/StatusChip';
-import { KpiCard } from '../../src/components/KpiCard';
-import { DetailDrawer } from '../../src/components/DetailDrawer';
-import { FormField } from '../../src/components/FormField';
-import { useToast } from '../../src/components/Toast';
-import { Button, Card, DeltaPill, SectionHeader } from '../../src/components/ui';
-import { useSession } from '../../src/store/session';
-import { VARIANCES, STD_COST_OF_OUTPUT, ACTUAL_COST, inr, lakh, type VarianceRow } from '../../src/mocks/costingDemo';
-import { fontStack, palette, radius, type } from '../../src/theme/tokens';
+import { Chips, Col, Grid, Note, Row, Screen, Section, Stat, T, TextBox, useAct } from '../../src/components/v2/kit';
+import { Fig } from '../../src/components/v2/working';
+import { useScenario } from '../../src/store/scenario';
+import { useActor } from '../../src/store/actor';
+import { isRouteComplete, runOf, varianceRows, woActual, type VarianceRow } from '../../src/store/selectors';
+import { costCentreVariance } from '../../src/domain/standardCost/actualCost';
+import { hourlyRates } from '../../src/domain/standardCost/rates';
+import { PARAMS } from '../../src/data/alleima/masters';
+import { n0, n2, signed } from '../../src/lib/format';
+import type { Investigation } from '../../src/domain/model';
+import { palette, type } from '../../src/theme/tokens';
+
+const col = (v: number): string => (v >= 0 ? palette.success : palette.error);
 
 export default function VarianceAnalysis() {
-  const { roles } = useSession();
-  const toast = useToast();
-  const loading = useMockLoading();
-  const [open, setOpen] = useState<VarianceRow | null>(null);
+  const s = useScenario();
+  const actor = useActor();
+  const act = useAct();
+  const done = s.workOrders.filter((w) => isRouteComplete(s, w));
+  const [sel, setSel] = useState(done[0]?.id ?? '');
+  const wo = s.workOrders.find((w) => w.id === sel);
+  const a = wo ? woActual(s, wo) : null;
+  const run = wo ? runOf(s, wo) : undefined;
+  const rows = varianceRows(s).filter((r) => r.woId === sel);
+  const invs = s.investigations.filter((i) => i.woId === sel);
+  const [edit, setEdit] = useState<Record<string, Partial<Pick<Investigation, 'rootCause' | 'corrective' | 'owner' | 'due'>>>>({});
 
-  // Signed variances: favourable = std > actual for the segment.
-  const segments = VARIANCES.map((v) => ({ ...v, delta: v.std - v.actual }));
-  const net = STD_COST_OF_OUTPUT - ACTUAL_COST;
-  const maxAbs = Math.max(...segments.map((s) => Math.abs(s.delta)), 1);
-
-  const cols: Column<VarianceRow & { id: string }>[] = [
-    { key: 'type', header: 'Variance', width: 150, render: (v) => <Text style={styles.cell}>{v.type}</Text> },
-    { key: 'key', header: 'Key', width: 180, render: (v) => <Text style={styles.sub}>{v.key}</Text> },
-    { key: 'std', header: 'Standard', width: 120, align: 'right', render: (v) => <Text style={styles.sub}>{inr(v.std)}</Text> },
-    { key: 'actual', header: 'Actual', width: 120, align: 'right', render: (v) => <Text style={styles.sub}>{inr(v.actual)}</Text> },
-    { key: 'var', header: 'Variance', width: 140, align: 'right', render: (v) => {
-      const d = v.std - v.actual;
-      return <StatusChip label={`${d >= 0 ? 'Fav' : 'Adv'} ${inr(Math.abs(d))}`} tone={d >= 0 ? 'ok' : 'error'} />;
-    } },
-    { key: 'owner', header: 'Root-cause owner', width: 130, render: (v) => <Text style={styles.sub}>{v.rootCauseOwner}</Text> },
+  const vcols: Col<VarianceRow>[] = [
+    { key: 'c', header: 'Variance', width: 150, render: (r) => <T bold>{r.category}</T> },
+    { key: 'b', header: 'Standard', width: 110, align: 'right', render: (r) => n0(r.baseline) },
+    { key: 'a', header: 'Actual', width: 110, align: 'right', render: (r) => n0(r.actual) },
+    { key: 'v', header: 'Variance', width: 110, align: 'right', render: (r) => <T bold color={col(r.amount)}>{signed(r.amount)}</T> },
+    { key: 'f', header: 'F / U', width: 60, render: (r) => (r.amount >= 0 ? 'F' : 'U') },
+    { key: 'm', header: 'Material', width: 90, render: (r) => <StatusChip label={r.material ? `≥ ${PARAMS.varianceMaterialityPct}%` : 'Below'} tone={r.material ? 'warn' : 'neutral'} /> },
+    { key: 'i', header: 'Investigation', width: 160, render: (r) => r.investigationId ?? (r.material ? <Button label="Raise" size="sm" variant="secondary" onPress={() => act(s.raiseInvestigation(actor, r.woId, r.category, r.baseline, r.actual, r.amount), 'Investigation raised (Draft)')} /> : '-') },
   ];
 
+  // Cost-centre variances (§15.4) for the month, from the assumed CC month data.
+  const ccRows = s.ccMonth.slice(0, 10).map((m) => {
+    const card = s.masters.cards[m.costCentre];
+    const rate = card ? hourlyRates(card).total : 0;
+    const budgeted = card ? (card.poolVariable + card.poolFixed + card.allocatedInFixed) / 12 : 0;
+    const v = costCentreVariance(rate, m.budgetedHrs, m.productiveHrs, budgeted, m.actualCost);
+    return { m, name: card?.name ?? m.costCentre, v, rate };
+  });
+
   return (
-    <AppShell roles={roles}>
-      <PageHeader
-        eyebrow="Costing"
-        title="Variance Analysis"
-        sub="Interactive bridge from standard to actual cost. Tap a segment to drill in. SAMPLE data."
-        right={<PeriodSelector />}
-      />
-      <DemoBanner />
-      {loading ? (
-        <Skeleton lines={6} />
-      ) : (
-        <View style={{ gap: 16 }}>
-          <View style={styles.kpis}>
-            <KpiCard title="Std cost of output" value={lakh(STD_COST_OF_OUTPUT)} icon="scale" />
-            <KpiCard title="Actual cost" value={lakh(ACTUAL_COST)} icon="wallet" />
-            <KpiCard title="Net variance" value={`${net >= 0 ? '+' : ''}${inr(net)}`} status={net >= 0 ? 'ok' : 'error'} icon="activity" hint={net >= 0 ? 'Favourable' : 'Adverse'} />
-          </View>
+    <Screen eyebrow="Step 4 · Actual Cost & Variance" title="Actual vs Standard Variance" sub="Material price and usage (§6.3), scrap recovery (§14.2) and efficiency by operation. Favourable is positive. The four components add up exactly to standard cost of actual output minus actual cost. Material variances go to an Annexure D investigation.">
+      <Chips<string> label="Completed work order" value={sel} onChange={setSel} options={done.map((w) => ({ id: w.id, label: `${w.id} · ${w.productId}` }))} />
+      {!wo || !a || !run ? <Note tone="warn" title="No completed work order">Complete all operations of a work order to see its variance.</Note> : (
+        <>
+          <Row>
+            <Stat label="Good output" value={`${n0(a.goodOutputKg)} kg`} sub={`of ${n0(wo.plannedQty)} ordered · RM issued ${n0(a.rmIssuedKg)} kg`} />
+            <Stat label="Actual cost per kg" value={n2(a.actualPerKg)} sub={`standard ${n2(a.stdPerKg)}`} tone={a.actualPerKg > a.stdPerKg ? 'warn' : 'ok'} />
+            <Stat label="Yield" value={`${n2(a.actualYieldPct)}%`} sub={`standard ${n2(a.stdYieldPct)}%`} tone={a.actualYieldPct < a.stdYieldPct - 2 ? 'warn' : 'ok'} />
+            <Stat label="Total variance" value={<T bold color={col(a.variances.total)}>{signed(a.variances.total)}</T>} sub={`${a.variances.total >= 0 ? 'Favourable' : 'Unfavourable'}: ${n0(a.stdTotalForActualOutput)} std - ${n0(a.actualTotal)} actual`} />
+          </Row>
+          <Section title="Variance by cause" sub="Tap a standard-minus-actual figure for its working.">
+            <Grid cols={vcols} rows={rows} />
+            <Row>
+              <Stat label="Material price" value={<Fig w={a.workings[0]}>{signed(a.variances.materialPrice)}</Fig>} />
+              <Stat label="Material usage" value={<Fig w={a.workings[1]}>{signed(a.variances.materialUsage)}</Fig>} />
+              <Stat label="Scrap recovery" value={<Fig w={a.workings[2]}>{signed(a.variances.scrapRecovery)}</Fig>} />
+              <Stat label="Efficiency" value={signed(a.variances.efficiency)} />
+              <Stat label="Yield (analysis)" value={<Fig w={a.workings[3]}>{signed(a.variances.yield)}</Fig>} sub="Overlaps usage; not added" />
+            </Row>
+            <Note tone={Math.abs(a.stdTotalForActualOutput - a.actualTotal - a.variances.total) < 0.05 ? 'ok' : 'error'} title="Identity check">
+              {`Standard cost of actual output ${n2(a.stdTotalForActualOutput)} - actual cost ${n2(a.actualTotal)} = ${n2(a.stdTotalForActualOutput - a.actualTotal)}; sum of components = ${n2(a.variances.total)}.`}
+            </Note>
+          </Section>
 
-          <Card style={{ gap: 10 }}>
-            <SectionHeader title="Cost bridge" description="Standard → variances → Actual. Tap a bar for the detail." />
-            <BridgeBar label="Standard cost of output" value={lakh(STD_COST_OF_OUTPUT)} pct={100} tone="neutral" />
-            {segments.map((s) => (
-              <Pressable key={s.type} onPress={() => setOpen(s)} accessibilityRole="button" accessibilityLabel={`${s.type} variance detail`}>
-                <BridgeBar
-                  label={`${s.delta >= 0 ? '▲ fav' : '▼ adv'} ${s.type}`}
-                  value={`${s.delta >= 0 ? '+' : '−'}${inr(Math.abs(s.delta))}`}
-                  pct={Math.round((Math.abs(s.delta) / maxAbs) * 100)}
-                  tone={s.delta >= 0 ? 'ok' : 'error'}
-                />
-              </Pressable>
-            ))}
-            <BridgeBar label="Actual cost" value={lakh(ACTUAL_COST)} pct={100} tone="info" />
-          </Card>
-
-          <SectionHeader title="Variance lines" description="Largest adverse first in production." />
-          <DataTable columns={cols} rows={segments.map((s) => ({ ...s, id: s.type }))} onRowPress={(r) => setOpen(r)} emptyText="No variances" />
-        </View>
+          <Section title="Efficiency by operation" sub="(standard hours - actual hours) x standard hourly rate">
+            <Grid cols={[
+              { key: 's', header: '#', width: 40, render: (o: (typeof a.ops)[number]) => <T bold>{o.seq}</T> },
+              { key: 'n', header: 'Operation', width: 220, render: (o) => o.name },
+              { key: 'sh', header: 'Std h', width: 80, align: 'right', render: (o) => n2(o.stdHours) },
+              { key: 'ah', header: 'Actual h', width: 80, align: 'right', render: (o) => n2(o.actualHours) },
+              { key: 'r', header: 'Rate /h', width: 90, align: 'right', render: (o) => n2(o.stdRatePerHr) },
+              { key: 'sc', header: 'Std cost', width: 100, align: 'right', render: (o) => n0(o.stdCost) },
+              { key: 'ac', header: 'Actual cost', width: 100, align: 'right', render: (o) => n0(o.actualCost) },
+              { key: 'e', header: 'Efficiency var', width: 110, align: 'right', render: (o) => <Fig w={o.working} color={col(o.efficiencyVariance)}>{signed(o.efficiencyVariance)}</Fig> },
+            ]} rows={a.ops} />
+          </Section>
+        </>
       )}
 
-      <DetailDrawer visible={!!open} title={open ? `${open.type} variance` : ''} onClose={() => setOpen(null)}>
-        {open ? (
-          <View style={{ gap: 12 }}>
-            <View style={styles.drawerHead}>
-              <Text style={styles.sub}>{open.key}</Text>
-              <DeltaPill value={`${open.std - open.actual >= 0 ? '+' : '−'}${inr(Math.abs(open.std - open.actual))}`} tone={open.std - open.actual >= 0 ? 'down' : 'up'} label={open.std - open.actual >= 0 ? 'favourable' : 'adverse'} />
-            </View>
-            <SectionHeader title="Annex D investigation" description="Record the root cause and corrective action." />
-            <FormField label="Root cause" value="Tool wear / feed rate" onChange={() => undefined} />
-            <FormField label="Corrective action" value="Replace tooling; tighten feed-rate SOP" onChange={() => undefined} />
-            <FormField label="Owner" value={open.rootCauseOwner} onChange={() => undefined} />
-            <FormField label="Due date" value="2026-11-02" onChange={() => undefined} />
-            <Button label="Save & assign" icon="check" onPress={() => { setOpen(null); toast.show('Investigation assigned (SAMPLE).'); }} fullWidth />
-          </View>
-        ) : null}
-      </DetailDrawer>
-    </AppShell>
+      {invs.map((i) => {
+        const e = edit[i.id] ?? {};
+        return (
+          <Section key={i.id} title={`Investigation ${i.id} · ${i.category}`} sub="Annexure D record: owner, root cause, corrective action, due date, closure status">
+            <Row>
+              <TextBox label="Owner" value={e.owner ?? i.owner} onChange={(v) => setEdit({ ...edit, [i.id]: { ...e, owner: v } })} placeholder="Name or role" width={180} />
+              <TextBox label="Due date" value={e.due ?? i.due} onChange={(v) => setEdit({ ...edit, [i.id]: { ...e, due: v } })} placeholder="yyyy-mm-dd" width={160} />
+            </Row>
+            <TextBox label="Root cause" value={e.rootCause ?? i.rootCause} onChange={(v) => setEdit({ ...edit, [i.id]: { ...e, rootCause: v } })} multiline />
+            <TextBox label="Corrective action" value={e.corrective ?? i.corrective} onChange={(v) => setEdit({ ...edit, [i.id]: { ...e, corrective: v } })} multiline />
+            <Row><Button label="Save record (Production / Quality owner)" size="sm" variant="secondary" onPress={() => act(s.updateInvestigation(actor, i.id, e), 'Investigation saved')} /></Row>
+          </Section>
+        );
+      })}
+
+      <Section title="Cost-centre variance (manual §15.4)" sub="Cost variance = budgeted cost - actual cost. Utilization variance = standard rate x (credited hours - budgeted hours). Month data are assumptions.">
+        <Grid cols={[
+          { key: 'cc', header: 'Cost centre', width: 110, render: (r: (typeof ccRows)[number]) => <T bold>{r.m.costCentre}</T> },
+          { key: 'n', header: 'Process', width: 200, render: (r) => r.name },
+          { key: 'bh', header: 'Budget h', width: 80, align: 'right', render: (r) => n0(r.m.budgetedHrs) },
+          { key: 'ch', header: 'Credited h', width: 90, align: 'right', render: (r) => n0(r.m.productiveHrs) },
+          { key: 'cv', header: 'Cost variance', width: 110, align: 'right', render: (r) => <T color={col(r.v.cost)}>{signed(r.v.cost)}</T> },
+          { key: 'uv', header: 'Utilization var', width: 110, align: 'right', render: (r) => <T color={col(r.v.utilization)}>{signed(r.v.utilization)}</T> },
+          { key: 'tv', header: 'Total', width: 110, align: 'right', render: (r) => <Fig w={r.v.working} bold>{signed(r.v.total)}</Fig> },
+        ]} rows={ccRows} />
+        <Text style={{ ...type.caption1, color: palette.text3 }}>Price variances are allocated to product accounts by material consumed; efficiency variances to the product accounts of the underlying production (§15.4).</Text>
+      </Section>
+    </Screen>
   );
 }
-
-function BridgeBar({ label, value, pct, tone }: { label: string; value: string; pct: number; tone: 'neutral' | 'ok' | 'error' | 'info' }) {
-  const color = tone === 'ok' ? palette.success : tone === 'error' ? palette.error : tone === 'info' ? palette.tint : palette.text3;
-  return (
-    <View style={styles.bar}>
-      <View style={styles.barHead}>
-        <Text style={styles.barLabel}>{label}</Text>
-        <Text style={[styles.barValue, { color }]}>{value}</Text>
-      </View>
-      <View style={styles.track}><View style={[styles.fill, { width: `${Math.max(3, pct)}%`, backgroundColor: color }]} /></View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  kpis: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
-  cell: { ...type.footnote, fontWeight: '600', color: palette.text, fontFamily: fontStack } as never,
-  sub: { ...type.footnote, color: palette.text2, fontFamily: fontStack } as never,
-  bar: { gap: 5 },
-  barHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  barLabel: { ...type.caption1, color: palette.text2, fontFamily: fontStack } as never,
-  barValue: { ...type.caption1, fontWeight: '700', fontFamily: fontStack } as never,
-  track: { height: 10, backgroundColor: palette.bgAlt, borderRadius: radius.pill, overflow: 'hidden' },
-  fill: { height: 10, borderRadius: radius.pill },
-  drawerHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' },
-});

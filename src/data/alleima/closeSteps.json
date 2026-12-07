@@ -1,0 +1,46 @@
+[
+ {
+  "step": 1,
+  "activity": "Production, RM, WIP and sales data freeze"
+ },
+ {
+  "step": 2,
+  "activity": "RM consumption and heat/bar reconciliation"
+ },
+ {
+  "step": 3,
+  "activity": "Production and yield reconciliation"
+ },
+ {
+  "step": 4,
+  "activity": "Machine utilization and stoppage analysis"
+ },
+ {
+  "step": 5,
+  "activity": "Payroll and employee cost allocation"
+ },
+ {
+  "step": 6,
+  "activity": "Utilities, maintenance and consumable allocation"
+ },
+ {
+  "step": 7,
+  "activity": "Service cost centre allocation"
+ },
+ {
+  "step": 8,
+  "activity": "WIP valuation and ageing"
+ },
+ {
+  "step": 9,
+  "activity": "Product/order profitability"
+ },
+ {
+  "step": 10,
+  "activity": "Cost-financial reconciliation"
+ },
+ {
+  "step": 11,
+  "activity": "Management review and exception closure"
+ }
+]

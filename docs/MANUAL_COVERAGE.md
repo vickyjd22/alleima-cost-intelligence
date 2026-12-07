@@ -1,38 +1,37 @@
-# MANUAL_COVERAGE.md — AIPL-CAM-001 §/Annexure → app screen (client review aid)
+# MANUAL_COVERAGE.md: AIPL-CAM-001 section to app screen (v2)
 
-Every manual section has a visible home in the review build. Formulas are candidate/SAMPLE until finance sign-off.
-
-| Manual | App location | What the client sees |
+| Manual | Where | What is implemented |
 |---|---|---|
-| §1 Philosophy + formula | Costing header + Allocation tab | Product-cost equation, causal hierarchy, no-available-cost rule |
-| §2 Regulatory (CAS-1..25) | Admin → framework table | 20-row CAS reference, law-prevails note, CAS-2/CAS-25 update flags |
-| §3 Architecture L0–L8 + chain | Costing trace timeline, Inventory traceability, Work Orders | ORDER→WO→HEAT→TRAVELLER→CC→WIP→FG→SALES→PROFITABILITY on every flow |
-| §4 CC/PC + Annex H (127) | Cost Centres (full 127 master, 4-type filter, §4.5 dept summary, 5 exceptions, §4.6 create) · Profit Centres (513/514/517, entity 8911, 514 interim drawer) | Their exact codes, blank-dept + missing-CC exceptions, interim-posting control |
-| §5 HF/CF/U-Bend routes | Engineering → Routes tab | 12+9+8 operations with CCs; Open Annealing + SR Furnace flagged |
-| §6 Material + heat/bar | Inventory (Stock/Movements/Physical/Trace), WO traveller validation | Landed-cost policy, length+weight, negative-balance guard, MPV/MUV in Costing |
-| §7 BOM/routing/std cost | Engineering → Products & BOM + Rate register; Costing workbench | Versions + diff, §7.1 build-up, §7.3 7-step cycle, Annex C rate card shape |
-| §8 Labour | Costing workbench labour line (OT traced, idle split) | Direct/indirect, §8.3 rate formula, §8.4 normal vs abnormal idle |
-| §9 Machine/capacity | Engineering → Machines tab | MHR formula + 7-item pool, 5-level capacity ladder, 6 utilization KPIs |
-| §10 Utilities | Engineering → Utilities tab | 7-utility driver matrix, utility-rate formula, meter-vs-norm control |
-| §11 Consumables/maint. | Engineering → Consumables tab | 5 categories, HF/CF/H&I item list, MTBF/MTTR + PM KPIs |
-| §12 Quality + CAS-21 | Quality | 4-class CoQ panel, EN 10204/3.2 + 100% ECT cert tracker, defect→process→recovery |
-| §13 WIP/traveller | Inventory (Traceability, WIP), Work Orders | WIP model components, traveller control fields, 30/60/90 ageing bands |
-| §14 Yield/loss | Reports (dictionary + top-5 + loss table), Costing yield line | 6-level yield dictionary, 6 loss treatments, yield variance, review-trigger rule |
-| §15 Allocation | Costing → Allocation tab | 8-pool driver matrix, HF/Big/Small pools, pool-vs-allocated gate demo |
-| §16 Overheads | Costing → Overheads tab | 10-category matrix, admin-fixed policy, %‑on‑sales discipline |
-| §17 Other costs | Costing → Overheads tab; Finance bridge | Depreciation/royalty/CAS-17 notes, 6 abnormal/non-cost items kept out |
-| §18 Reconciliation | Finance (6-layer bridge, Annex G export, equation header, abnormal bridge, close checklist) | SOPIC→ledger→PC→product-account→dispatch→costing layers, Invoice-0 register |
-| §19 Profitability | Costing → Quotation tab; Reports margin card | 7-step waterfall, 7 dimensions, interactive sensitivity calculator |
-| §20 Close D+1..D+12 | Finance checklist, Admin period lock, Reports Annex B | 11 close steps + 18-item Annex B, owner + outputs, lock guard by role |
-| §21 CRA-1/audit | Reports CRA-1 matrix; Admin audit feed; Imports history | 13-area readiness, §21.2 trail standard (preparer/reviewer/reason/source) |
-| §22 RACI/maker-checker | Reports RACI viewer; Approvals (maker≠checker, reject-reason); Admin policy form | 10-activity RACI, 7 maker-checker rules enforced in mocks |
-| §23 KPIs/dashboard | Overview (4 quadrants: Material/Process/Conversion/Commercial) | 12 KPIs with §23 triggers, yield-by-flow chart |
-| §24 Governance/ERP | Admin (master links, 8 ERP checks, triangle) + validation lib | 8 relationships, 8 blocking checks, LEDGER↔CC↔PROD/SALES triangle |
-| §25 Priorities | Admin priorities list; exceptions surfaced per screen | 8 priorities traceable to CC exceptions, pool gate, heat rec, PC bridge |
-| Annex A cost sheet | Reports Annex A card (14 lines) + CSV | Full Std/Actual/Variance/Comment shape |
-| Annex D variance form | Reports Annex D card (11 fields, sample entry) | Investigation record shape with owner/due/closure |
-| Annex E policy change | Admin policy drawer (Annex E fields, triple approval) | Full change-request workflow mock |
-| Annex F source map | Imports adapter cards + docs/REQUIREMENTS | Every source → costing use mapping |
-| Annex G reconciliation | Finance export `annexG-rec-sample.csv` + 6-layer table | Template fields incl. PRManager TBD flag |
+| §1 Philosophy, causal hierarchy | Service Cost Allocation | Direct traceability, causal driver, benefit, proxy; pool = allocated gate |
+| §2 Regulatory (CAS) | Audit Trail, RACI & CRA-1 | CRA-1 matrix; CAS-25 inventory treatment through WIP and standard cost |
+| §3 Architecture, chain | Work Orders, Production Entry | Order, work order, heat, traveller, cost centre, WIP, FG, sales |
+| §4 Cost / profit centres, Annexure H | Cost Centres, Reconciliation | 127 lines, 119 template centres with Flow, 513/514/517 bridge, exceptions |
+| §5 HF / CF / U-Bend routes | Routing & BOM, Products | The three routes with their cost centres; Open Annealing and SR Furnace flagged |
+| §6 Material, heat/bar | RM Heat / Bar Stock, Variance | Heat balances, INV-02, price and usage variance |
+| §7 BOM, routing, standard cost | Standard Cost Calculator, Cost Runs, Rate Cards | Slide 115 method, run lifecycle, rate cycle, version comparison |
+| §8 Labour | Rate Cards | Included in the variable and fixed hourly rate of each cost centre |
+| §9 Machine cost, capacity | Rate Cards, KPIs | Machine-hour rate, loading and breakdown % |
+| §10 Utilities, §11 Consumables | not separately captured | Inside hourly rates; energy and consumable KPIs flagged as no data |
+| §12 Quality | Production Entry, Profitability | Reject and rework kg, quality/testing cost class in the margin waterfall |
+| §13 WIP, traveller | WIP Valuation, Work Orders | Standard stage value, ageing from last movement, kg tie-out, write-off approval |
+| §14 Yield, loss | Production Entry, Variance | Step yield, total yield, scrap treatment, yield variance, abnormal loss request |
+| §15 Conversion allocation | Service Cost Allocation, Variance | Driver matrix, gate, cost and utilization variance |
+| §16 Overheads | Service Cost Allocation | Allocation matrix, G/L allocation keys |
+| §17 Other costs | Reconciliation | Excluded items in the cost-to-financial worksheet |
+| §18 Reconciliation | Sales & Ledger Reconciliation | SOPIC, ledger, profit centre, dispatch, Invoice No. 0, Annex G export |
+| §19 Profitability | Profitability | Waterfall, dimensions, sensitivity |
+| §20 Close D+1..D+12, §20.2 | Monthly Cost Close | Calendar, enhanced controls, sign-off, lock |
+| §21 Cost audit, CRA-1 | Audit Trail, RACI & CRA-1 | Audit trail with actor, time, reason; CRA-1 matrix |
+| §22 RACI, maker-checker | Approvals Inbox, Audit | 12 approval chains with APR-01 / APR-02 |
+| §23 KPIs, group variance | Management KPI Dashboard | KPIs with triggers, gross profit bridge |
+| §24 Governance, ERP checks | Audit (validation rules) | V001-V007 live |
+| Annex A cost sheet | Cost Runs | Standard, actual, variance, comment; print |
+| Annex B checklist | Monthly Cost Close | 18 items, automatic and manual |
+| Annex C rate card | Rate Cards | Cost centre, driver, rate, version, source |
+| Annex D variance form | Variance | Owner, root cause, action, due date, closure through approval |
+| Annex E policy change | Approvals (policyChange chain) | Finance then Management |
+| Annex G reconciliation | Sales & Ledger Reconciliation | CSV export |
+| Slide 115 | Standard Cost Calculator | Golden example, tested |
+| Slide 111 | Productivity Tables | Grid, lookup, change approval |
 
-Open client confirmations needed (manual §FINAL APPROVAL): final CC master, capacity, rates, inventory method, abnormal policy, UOM/CTA, ERP/PRManager definitions.
+Open confirmations: final cost centre master, capacity, rates, inventory method, abnormal policy, UOM/CTA, PRManager / PRMangr definitions.

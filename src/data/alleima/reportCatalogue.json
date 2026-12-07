@@ -1,0 +1,74 @@
+[
+ {
+  "id": "R001",
+  "name": "Product Cost Sheet",
+  "dimension": "Product",
+  "secondary": "Flow/Grade/Version",
+  "requires": "BOM + Routing + Rates + Allocation",
+  "metrics": "RM, Consumable, Machine, Labour, Utility, OH, Total Cost, Margin"
+ },
+ {
+  "id": "R002",
+  "name": "BOM Cost Report",
+  "dimension": "Product",
+  "secondary": "BOM Version",
+  "requires": "BOM + Material Rates",
+  "metrics": "Qty, Rate, Cost, Scrap"
+ },
+ {
+  "id": "R003",
+  "name": "Cost Component Analysis",
+  "dimension": "Product/Flow",
+  "secondary": "Cost Element",
+  "requires": "Costing Run",
+  "metrics": "Component share and value"
+ },
+ {
+  "id": "R004",
+  "name": "Cost Comparison",
+  "dimension": "Product",
+  "secondary": "Version",
+  "requires": "Standard Cost",
+  "metrics": "Absolute and % variance"
+ },
+ {
+  "id": "R005",
+  "name": "Contribution Analysis",
+  "dimension": "Product/Customer",
+  "secondary": "Order",
+  "requires": "Cost + Sales",
+  "metrics": "Contribution and margin"
+ },
+ {
+  "id": "R006",
+  "name": "Profitability Report",
+  "dimension": "Customer/Product",
+  "secondary": "Flow",
+  "requires": "Sales + Cost",
+  "metrics": "Sales, cost, contribution, margin"
+ },
+ {
+  "id": "R007",
+  "name": "Cost Variance Report",
+  "dimension": "Flow/CC",
+  "secondary": "Product/Grade",
+  "requires": "Standard + Actual",
+  "metrics": "Price, usage, yield, utilization, scrap etc."
+ },
+ {
+  "id": "R008",
+  "name": "Standard vs Actual",
+  "dimension": "Product",
+  "secondary": "Cost Element",
+  "requires": "Standard + Actual",
+  "metrics": "Variance by component"
+ },
+ {
+  "id": "R009",
+  "name": "Executive Dashboard",
+  "dimension": "Company/Flow",
+  "secondary": "Period",
+  "requires": "All validated outputs",
+  "metrics": "Cost/kg, utilization, yield, margin, exceptions"
+ }
+]

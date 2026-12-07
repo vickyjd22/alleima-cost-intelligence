@@ -1,103 +1,71 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { AppShell } from '../../src/components/AppShell';
-import { PageHeader } from '../../src/components/PageHeader';
-import { DemoBanner } from '../../src/components/DemoBanner';
-import { Skeleton, useMockLoading } from '../../src/components/Skeleton';
-import { PeriodSelector } from '../../src/components/Filters';
+import { Text, View } from 'react-native';
+import { Button } from '../../src/components/ui';
 import { StatusChip } from '../../src/components/StatusChip';
-import { KpiCard } from '../../src/components/KpiCard';
-import { Icon } from '../../src/components/Icon';
-import { Button, Card, ProgressRing } from '../../src/components/ui';
-import { ExportButton } from '../../src/components/ExportButton';
-import { useSession } from '../../src/store/session';
-import { WIP_STAGES, inr, lakh, type WipStage } from '../../src/mocks/costingDemo';
-import { fontStack, palette, type } from '../../src/theme/tokens';
+import { Chips, Col, Grid, NumInput, Note, Row, Screen, Section, Stat, T, TextBox, useAct } from '../../src/components/v2/kit';
+import { Fig } from '../../src/components/v2/working';
+import { useScenario } from '../../src/store/scenario';
+import { useActor } from '../../src/store/actor';
+import { chainGaps, wipRows, type WipRow } from '../../src/store/selectors';
+import { n0, dateShort } from '../../src/lib/format';
+import { palette, type } from '../../src/theme/tokens';
 
-function ageTone(d: number): 'ok' | 'warn' | 'error' { return d <= 30 ? 'ok' : d <= 60 ? 'warn' : 'error'; }
+const BUCKETS = ['0-30', '31-60', '61-90', '>90'] as const;
 
 export default function Wip() {
-  const { roles } = useSession();
-  const loading = useMockLoading();
-  const { width } = useWindowDimensions();
-  const row = width >= 980;
-  const [sel, setSel] = useState<WipStage | null>(null);
+  const s = useScenario();
+  const actor = useActor();
+  const act = useAct();
+  const rows = wipRows(s);
+  const [sel, setSel] = useState(rows[0]?.wo.id ?? '');
+  const [amt, setAmt] = useState(0);
+  const [reason, setReason] = useState('');
+  const total = rows.reduce((a, r) => a + r.carrying, 0);
+  const byBucket = BUCKETS.map((b) => ({ b, v: rows.filter((r) => r.bucket === b).reduce((a, r) => a + r.carrying, 0), n: rows.filter((r) => r.bucket === b).length }));
+  const gaps = chainGaps(s);
 
-  const total = WIP_STAGES.reduce((a, s) => a + s.cost, 0);
-  const over30 = WIP_STAGES.filter((s) => s.ageDays > 30).length;
-  const avgAge = Math.round(WIP_STAGES.reduce((a, s) => a + s.ageDays, 0) / WIP_STAGES.length);
-  const blended = Math.round(WIP_STAGES.reduce((a, s) => a + s.yield, 0) / WIP_STAGES.length);
+  const cols: Col<WipRow>[] = [
+    { key: 'wo', header: 'Work order', width: 120, render: (r) => <T bold>{r.wo.id}</T> },
+    { key: 'p', header: 'Product', width: 80, render: (r) => r.wo.productId },
+    { key: 'op', header: 'Last operation', width: 190, render: (r) => `${r.seqDone} ${r.opName}` },
+    { key: 'kg', header: 'kg at stage', width: 90, align: 'right', render: (r) => n0(r.stage.kg) },
+    { key: 'eq', header: 'Output-eq kg', width: 100, align: 'right', render: (r) => n0(r.stage.outputEquivalentKg) },
+    { key: 'm', header: 'Material', width: 100, align: 'right', render: (r) => n0(r.stage.materialValue) },
+    { key: 'c', header: 'Conversion', width: 100, align: 'right', render: (r) => n0(r.stage.conversionValue) },
+    { key: 'v', header: 'WIP at standard', width: 120, align: 'right', render: (r) => <Fig w={r.stage.working} bold>{n0(r.stage.value)}</Fig> },
+    { key: 'a', header: 'Adjust', width: 80, align: 'right', render: (r) => (r.adjustment ? n0(r.adjustment) : '-') },
+    { key: 'ca', header: 'Carrying', width: 100, align: 'right', render: (r) => <T bold>{n0(r.carrying)}</T> },
+    { key: 'ac', header: 'Cost incurred', width: 110, align: 'right', render: (r) => n0(r.actualAccumulated) },
+    { key: 'ls', header: 'Last move', width: 110, render: (r) => dateShort(r.lastAt) },
+    { key: 'ag', header: 'Age', width: 100, render: (r) => <StatusChip label={`${r.days} d · ${r.bucket}`} tone={r.days > 90 ? 'error' : r.days > 60 ? 'warn' : r.days > 30 ? 'info' : 'ok'} /> },
+  ];
 
   return (
-    <AppShell roles={roles}>
-      <PageHeader
-        eyebrow="Inventory"
-        title="WIP Valuation"
-        sub="Value work-in-progress across the manufacturing pipeline. SAMPLE data."
-        right={<View style={{ flexDirection: 'row', gap: 8 }}><PeriodSelector /><ExportButton
-          filename="wip-sample.csv"
-          headers={['Stage', 'Qty kg', 'Cost', 'Yield %', 'Age days']}
-          rows={WIP_STAGES.map((s) => [s.stage, s.qtyKg, s.cost, s.yield, s.ageDays])}
-        /></View>}
-      />
-      <DemoBanner />
-      {loading ? (
-        <Skeleton lines={6} />
-      ) : (
-        <View style={{ gap: 16 }}>
-          <View style={styles.kpis}>
-            <KpiCard title="WIP total" value={lakh(total)} icon="boxes" />
-            <KpiCard title="Lots > 30 days" value={String(over30)} status={over30 > 0 ? 'warn' : 'ok'} icon="clock" />
-            <KpiCard title="Avg ageing" value={`${avgAge}d`} icon="timer" />
-            <KpiCard title="Blended yield" value={`${blended}%`} icon="gauge" />
-          </View>
-
-          <View style={[styles.pipe, row && { flexDirection: 'row' }]}>
-            {WIP_STAGES.map((s, i) => (
-              <React.Fragment key={s.stage}>
-                <Card style={[styles.stage, sel?.stage === s.stage && { borderColor: palette.tint }]}>
-                  <Text style={styles.stageName} numberOfLines={1}>{s.stage}</Text>
-                  <ProgressRing value={s.yield} size={56} stroke={6} color={palette.tint}>
-                    <Text style={styles.ringT}>{s.yield}%</Text>
-                  </ProgressRing>
-                  <Text style={styles.stageQty}>{s.qtyKg.toLocaleString('en-IN')} kg</Text>
-                  <Text style={styles.stageCost}>{lakh(s.cost)}</Text>
-                  <StatusChip label={`${s.ageDays}d`} tone={ageTone(s.ageDays)} />
-                  <Button label="Detail" variant="ghost" size="sm" onPress={() => setSel(sel?.stage === s.stage ? null : s)} />
-                </Card>
-                {row && i < WIP_STAGES.length - 1 ? (
-                  <View style={styles.connector}><Icon name="chevronRight" size={16} color={palette.text3} /></View>
-                ) : null}
-              </React.Fragment>
-            ))}
-          </View>
-
-          {sel ? (
-            <Card style={{ gap: 6 }}>
-              <Text style={styles.detailT}>{sel.stage} · lot detail</Text>
-              <View style={styles.detailRow}><Text style={styles.sub}>Quantity</Text><Text style={styles.detailV}>{sel.qtyKg.toLocaleString('en-IN')} kg</Text></View>
-              <View style={styles.detailRow}><Text style={styles.sub}>Cost to stage</Text><Text style={styles.detailV}>{inr(sel.cost)}</Text></View>
-              <View style={styles.detailRow}><Text style={styles.sub}>Yield</Text><Text style={styles.detailV}>{sel.yield}%</Text></View>
-              <View style={styles.detailRow}><Text style={styles.sub}>Ageing</Text><Text style={styles.detailV}>{sel.ageDays} days</Text></View>
-            </Card>
-          ) : null}
-        </View>
-      )}
-    </AppShell>
+    <Screen eyebrow="Step 4 · Actual Cost & Variance" title="WIP Valuation & Ageing" sub="WIP = direct RM + conversion cost to date at standard stage cost (manual §13.1), aged from the last confirmed production movement (§13.3). Cost incurred is the actual material issued plus hours charged; the difference to WIP is process loss already absorbed.">
+      <Row>
+        <Stat label="WIP carrying value" value={n0(total)} sub={`${rows.length} open work order(s)`} />
+        {byBucket.map((b) => <Stat key={b.b} label={`Age ${b.b} days`} value={n0(b.v)} sub={`${b.n} lot(s)`} tone={b.b === '>90' && b.n ? 'error' : b.b === '61-90' && b.n ? 'warn' : undefined} />)}
+      </Row>
+      <Section title="WIP by work order" sub="Tap a figure for the working. Escalate lots over the approved ageing norm.">
+        <Grid cols={cols} rows={rows} onPress={(r) => setSel(r.wo.id)} empty="No open work order has production entries." />
+      </Section>
+      <Section title="Kg tie-out (manual §13.2)" sub="Each stage's input must equal the previous stage's good output; RM issued = WIP/FG + scrap + reject + process loss.">
+        {gaps.length === 0 ? <Note tone="ok" title="Reconciled">No gaps between stages on any traveller.</Note> : gaps.map((g) => <Note key={`${g.woId}${g.seq}`} tone="error" title={`${g.woId} operation ${g.seq}`}>{`Gap of ${g.gapKg} kg to the next stage's input.`}</Note>)}
+      </Section>
+      <Section title="WIP write-off / adjustment" sub="Operations raises, Costing reviews, Finance approves (manual §22.2). The adjustment changes the carrying value only after approval.">
+        <Chips<string> label="Work order" value={sel} onChange={setSel} options={rows.map((r) => ({ id: r.wo.id, label: r.wo.id }))} />
+        <Row>
+          <NumInput label="Adjustment amount (negative = write-off)" value={amt} onChange={setAmt} />
+        </Row>
+        <TextBox label="Reason" value={reason} onChange={setReason} placeholder="e.g. stuck lot after pickling, damaged tubes" multiline />
+        <Row>
+          <Button label="Raise WIP adjustment" icon="arrowRight" onPress={() => { if (act(s.raiseWipAdjustment(actor, sel, amt, reason), 'Adjustment raised (Draft)')) { setAmt(0); setReason(''); } }} />
+        </Row>
+        <Text style={{ ...type.caption1, color: palette.text3 }}>Maker: Production Manager.</Text>
+      </Section>
+      <Note tone="info" title="Source note">The client WIP Report (Sep 2026) is encrypted. WIP lots are built from the work orders in this demo so the valuation and ageing logic can be tested end to end.</Note>
+      <View />
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  kpis: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
-  pipe: { gap: 10, alignItems: 'stretch' },
-  stage: { flex: 1, minWidth: 150, alignItems: 'center', gap: 6, padding: 14 },
-  stageName: { ...type.caption1, fontWeight: '700', color: palette.text, textAlign: 'center', fontFamily: fontStack } as never,
-  ringT: { fontSize: 12, fontWeight: '800', color: palette.tint, fontFamily: fontStack },
-  stageQty: { ...type.footnote, fontWeight: '700', color: palette.text, fontFamily: fontStack } as never,
-  stageCost: { ...type.caption1, color: palette.text2, fontFamily: fontStack } as never,
-  connector: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
-  detailT: { ...type.headline, color: palette.text, fontFamily: fontStack } as never,
-  detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: 1, borderTopColor: palette.separator },
-  sub: { ...type.footnote, color: palette.text2, fontFamily: fontStack } as never,
-  detailV: { ...type.footnote, fontWeight: '700', color: palette.text, fontFamily: fontStack } as never,
-});
+void palette;

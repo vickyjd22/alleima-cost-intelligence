@@ -6,7 +6,7 @@ import { modulesForRoles } from '../config/modules';
 import type { Role } from '../lib/permissions';
 import { ModuleIcon, Icon } from './Icon';
 
-const TABS = ['step1-dashboard', 'step2-batch-setup', 'step4-production-entry', 'step6-cost-calculation', 'step9-insights-view'];
+const TABS = ['step1-dashboard', 'approvals', 'standard-cost', 'work-orders', 'profitability'];
 
 /** Compact tab bar with icon + label, plus an app-sheet for every workspace. */
 export function BottomNav({ roles }: { roles: Role[] }) {

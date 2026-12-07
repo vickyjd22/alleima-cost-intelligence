@@ -14,3 +14,7 @@ node_modules
 .expo/
 dist/
 serve.log
+
+# Reference extraction helpers (regenerate with scripts/*.py)
+scripts/.venv/
+scripts/raw/
